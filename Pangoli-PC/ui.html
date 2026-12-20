@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pangoli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface: #F6F6F3;
+      --border: #E5E5E0;
+      --ink: #0B0B0B;
+      --ink-2: #555550;
+      --accent: #FFD400;
+      --on-accent: #0B0B0B;
+      --success: #1E7A4C;
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.dark {
+      --canvas: #0B0B0B;
+      --surface: #151515;
+      --border: #282825;
+      --ink: #FFFFFF;
+      --ink-2: #A6A6A0;
+      --success: #39A96B;
+      --glass-bg: rgba(20, 20, 20, 0.82);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 36px 48px 44px 124px;
+      transition: background 0.28s var(--ease), color 0.28s var(--ease);
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .sub { font-size: 14px; color: var(--ink-2); margin-bottom: 20px; line-height: 1.45; }
+    .section-label { font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 22px 0 8px; }
+    .card {
+      background: var(--surface);
+      border: 1.3px solid var(--border);
+      border-top-color: rgba(255, 255, 255, 0.30);
+      border-left-color: var(--accent);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      transition: transform 0.18s var(--ease), border-color 0.22s var(--ease), background 0.22s var(--ease);
+    }
+    .card.clickable:hover { transform: translateY(-1px); }
+    .card.clickable:active { transform: scale(0.985); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .clickable { cursor: pointer; }
+    .badge {
+      padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      background: var(--accent); color: var(--on-accent);
+      transition: background 0.22s var(--ease), color 0.22s var(--ease);
+    }
+    .badge.ok { background: rgba(57, 169, 107, 0.16); color: var(--success); }
+    .btn {
+      width: 100%; height: 50px; border: none; border-radius: 999px; cursor: pointer;
+      background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700;
+      transition: transform 0.16s var(--ease), filter 0.18s var(--ease), background 0.22s var(--ease);
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: scale(0.975); }
+    .btn.secondary {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+    }
+    .input {
+      width: 100%; padding: 13px 15px; border-radius: 14px; margin-bottom: 10px;
+      border: 1px solid var(--border); background: var(--canvas); color: var(--ink);
+      font-family: inherit; font-size: 14px;
+      transition: border-color 0.2s var(--ease);
+    }
+    .input:focus { outline: none; border-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      padding: 8px 13px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.14s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+    .chip:active { transform: scale(0.95); }
+    .chip.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .swatch { width: 12px; height: 12px; border-radius: 99px; border: 1px solid #0B0B0B; display: inline-block; }
+
+    /* Animated Custom Toggle Switch */
+    .toggle-pill {
+      position: relative; width: 50px; height: 28px; border-radius: 999px;
+      background: var(--canvas); border: 1.5px solid var(--border); cursor: pointer;
+      flex-shrink: 0; transition: background 0.24s var(--ease), border-color 0.24s var(--ease);
+    }
+    .toggle-pill.on { background: var(--accent); border-color: var(--accent); }
+    .toggle-knob {
+      position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 999px;
+      background: var(--ink-2); transition: transform 0.26s var(--ease), background 0.24s var(--ease);
+    }
+    .toggle-pill.on .toggle-knob { transform: translateX(22px); background: var(--on-accent); }
+
+    /* GPT-Style 3D Animated Orb */
+    .wake-wrap { display: flex; flex-direction: column; align-items: center; padding: 28px 0 24px; }
+    .orb-shell {
+      position: relative; width: 224px; height: 224px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.22s var(--ease);
+    }
+    .orb-shell:hover { transform: scale(1.03); }
+    .orb-shell:active { transform: scale(0.96); }
+    #orbCanvas { position: absolute; inset: 0; width: 224px; height: 224px; }
+    .orb-label {
+      position: relative; z-index: 2; display: flex; flex-direction: column;
+      align-items: center; gap: 6px; color: #0B0B0B; font-weight: 700; font-size: 18px;
+      pointer-events: none;
+    }
+    .wake-status { margin-top: 14px; font-size: 14px; color: var(--ink-2); text-align: center; }
+
+    /* PC-ONLY LEFT SIDE LIQUID GLASS DOCK (SVG ONLY) */
+    .side-dock {
+      position: fixed; left: 24px; top: 50%; transform: translateY(-50%);
+      width: 68px; padding: 14px 0; border-radius: 30px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1.4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: rgba(255, 255, 255, 0.72);
+      border-left-color: var(--accent);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 50;
+    }
+    .dock-btn {
+      width: 48px; height: 48px; border-radius: 18px; border: none; background: transparent;
+      color: var(--ink-2); cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.22s var(--ease), background 0.24s var(--ease), color 0.24s var(--ease);
+    }
+    .dock-btn:hover { transform: scale(1.06); }
+    .dock-btn.active { background: var(--accent); color: var(--on-accent); transform: scale(1.04); }
+
+    /* Animated Tab & Subpage Transitions */
+    .tab-page { display: none; opacity: 0; transform: translateY(10px); }
+    .tab-page.active {
+      display: block;
+      animation: tabEnter 0.28s var(--ease) forwards;
+    }
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .qr-box { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; }
+    .qr-box img { width: 160px; height: 160px; border-radius: 12px; border: 1px solid var(--border); background: #FFFFFF; }
+  </style>
+</head>
+<body class="dark">
+  <!-- SVG-ONLY LEFT SIDE LIQUID GLASS DOCK -->
+  <nav class="side-dock" aria-label="Primary navigation">
+    <button class="dock-btn" data-tab="connect" aria-label="Connect" onclick="switchTab('connect')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.2 13.8a4.2 4.2 0 0 0 5.9 0l2.7-2.7a4.2 4.2 0 0 0-5.9-5.9l-1.5 1.5"/>
+        <path d="M13.8 10.2a4.2 4.2 0 0 0-5.9 0l-2.7 2.7a4.2 4.2 0 0 0 5.9 5.9l1.5-1.5"/>
+      </svg>
+    </button>
+    <button class="dock-btn active" data-tab="voice" aria-label="Voice" onclick="switchTab('voice')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/>
+        <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.8 21h6.4"/>
+      </svg>
+    </button>
+    <button class="dock-btn" data-tab="settings" aria-label="Settings" onclick="switchTab('settings')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h6M14 7h6"/><circle cx="12" cy="7" r="2"/>
+        <path d="M4 12h2M10 12h10"/><circle cx="8" cy="12" r="2"/>
+        <path d="M4 17h10M18 17h2"/><circle cx="16" cy="17" r="2"/>
+      </svg>
+    </button>
+  </nav>
+
+  <div class="container">
+    <!-- CONNECT TAB -->
+    <div id="tab-connect" class="tab-page">
+      <div id="connect-summary">
+        <div class="card row clickable" onclick="openProviderPage(true)">
+          <div>
+            <div style="font-size:12px;color:var(--ink-2)">AI Provider & Base URL</div>
+            <div id="summaryProvider" style="font-size:16px;font-weight:700;margin-top:2px">Groq (Free Tier)</div>
+          </div>
+          <span id="summaryBadge" class="badge">Connect key</span>
+        </div>
+        <div style="height:18px"></div>
+        <h1>Connect</h1>
+        <p class="sub">Link your free AI model so Pangoli can understand multi-step commands and control your PC & phone.</p>
+        <div class="card">
+          <div class="row" style="margin-bottom:10px"><span style="color:var(--ink-2);font-size:13px">Provider</span><strong id="detProvider"></strong></div>
+          <div class="row" style="margin-bottom:10px"><span style="color:var(--ink-2);font-size:13px">Base URL</span><span id="detBase" style="font-size:13px"></span></div>
+          <div class="row" style="margin-bottom:10px"><span style="color:var(--ink-2);font-size:13px">Model</span><span id="detModel" style="font-size:13px"></span></div>
+          <div class="row"><span style="color:var(--ink-2);font-size:13px">API Key</span><span id="detKey" style="font-size:13px">Not set</span></div>
+        </div>
+        <button class="btn" onclick="openProviderPage(true)">Switch provider or model</button>
+      </div>
+
+      <div id="connect-providers" style="display:none">
+        <div class="row" style="margin-bottom:14px">
+          <h1 style="margin:0">AI Providers</h1>
+          <button class="chip" onclick="openProviderPage(false)">Done</button>
+        </div>
+        <div id="providerList"></div>
+        <div class="section-label">Free & verified models</div>
+        <div id="modelChips" class="chips"></div>
+        <input id="inpBaseUrl" class="input" placeholder="Base URL" />
+        <input id="inpModel" class="input" placeholder="Selected Model" />
+        <input id="inpApiKey" class="input" type="password" placeholder="API Key" />
+        <div id="connStatus" style="font-size:13px;margin-bottom:10px"></div>
+        <div class="row">
+          <button class="btn secondary" onclick="testConn()">Test</button>
+          <button class="btn" onclick="saveConn()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOICE TAB (mirrors mobile VoiceScreen cleanly) -->
+    <div id="tab-voice" class="tab-page active">
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:12px">
+          <svg width="32" height="32" viewBox="0 0 108 108">
+            <rect x="4" y="4" width="100" height="100" rx="20" fill="#0B0B0B" stroke="#282825" stroke-width="3"/>
+            <circle cx="54" cy="54" r="32" fill="#F5C400"/>
+            <path d="M72 62 A20 20 0 1 1 65 37" fill="none" stroke="#0B0B0B" stroke-width="9" stroke-linecap="round"/>
+            <path d="M43 53 A11 11 0 1 1 58 64" fill="none" stroke="#0B0B0B" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="54" cy="54" r="6" fill="#FFFFFF"/>
+          </svg>
+          <h1 style="margin:0">Voice</h1>
+        </div>
+        <span id="voiceState" style="font-size:13px;font-weight:700;color:var(--accent)">Island live</span>
+      </div>
+      <div class="wake-wrap">
+        <div class="orb-shell" onclick="wakeAndListen()">
+          <canvas id="orbCanvas" width="224" height="224"></canvas>
+          <div class="orb-label">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.8 21h6.4"/>
+            </svg>
+            <span id="wakeLabel">Wake Me</span>
+          </div>
+        </div>
+        <div id="wakeStatus" class="wake-status">Tap Wake Me or press your Ctrl hotkey anywhere</div>
+      </div>
+      <input id="cmdInput" class="input" placeholder="Or type a command (e.g. Open Chrome, Search YouTube...)" />
+      <button class="btn" onclick="runTypedCommand()">Run command</button>
+    </div>
+
+    <!-- SETTINGS TAB (mirrors mobile SettingsScreen + PC Ctrl+Key Hotkey) -->
+    <div id="tab-settings" class="tab-page">
+      <h1>Settings</h1>
+      <p class="sub">Colors with Black, Voices (Open Source / ElevenLabs), Ctrl Hotkey & QR Link.</p>
+
+      <div class="section-label">Appearance & Theme Color</div>
+      <div class="card row clickable" onclick="toggleDark()">
+        <div>
+          <strong>Dark mode</strong>
+          <div id="darkSub" style="font-size:12px;color:var(--ink-2)">Dark obsidian surface active</div>
+        </div>
+        <div id="swDark" class="toggle-pill on"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="card">
+        <strong style="display:block;margin-bottom:10px">Color with Black</strong>
+        <div id="accentChips" class="chips" style="margin-bottom:0"></div>
+      </div>
+
+      <div class="section-label">PC Dynamic Island Hotkey (Ctrl + Key)</div>
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <div>
+            <strong>Global Voice Shortcut</strong>
+            <div style="font-size:12px;color:var(--ink-2)">Press Ctrl + this key anywhere to wake Dynamic Island listening</div>
+          </div>
+          <span id="hotkeyBadge" class="badge">Ctrl + Space</span>
+        </div>
+        <div class="row">
+          <input id="inpHotkey" class="input" maxlength="8" style="margin-bottom:0" placeholder="Enter letter or number (e.g. Q, J, K, 1, Space)" />
+          <button class="btn" style="width:140px;height:44px" onclick="saveHotkey()">Set Hotkey</button>
+        </div>
+        <div id="hotkeyStatus" style="font-size:12px;color:var(--ink-2);margin-top:8px"></div>
+      </div>
+
+      <div class="section-label">Voice & Conversation</div>
+      <div class="card row clickable" onclick="toggleConversational()">
+        <div>
+          <strong>Conversational mode (Never silent)</strong>
+          <div style="font-size:12px;color:var(--ink-2)">Talks with you and keeps listening after tasks</div>
+        </div>
+        <div id="swConv" class="toggle-pill on"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="card">
+        <div class="chips" style="margin-bottom:10px">
+          <button id="engOpen" class="chip" onclick="setVoiceEngine('opensource')">Open Source</button>
+          <button id="engEleven" class="chip" onclick="setVoiceEngine('elevenlabs')">ElevenLabs</button>
+        </div>
+        <div id="openVoiceWrap" class="chips" style="margin-bottom:0"></div>
+        <div id="elevenWrap" style="display:none">
+          <input id="inpElevenKey" class="input" type="password" placeholder="ElevenLabs API Key" onchange="saveElevenConfig()" />
+          <div id="elevenVoiceChips" class="chips" style="margin-bottom:0"></div>
+        </div>
+      </div>
+
+      <div class="section-label">Companion & Cursor</div>
+      <div class="card row clickable" onclick="toggleCursor()">
+        <div>
+          <strong>Persistent pixel cursor</strong>
+          <div style="font-size:12px;color:var(--ink-2)">Stays visible on screen with smooth tween & click sound</div>
+        </div>
+        <div id="swCursor" class="toggle-pill on"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="card row clickable" onclick="toggleIslandVisible()">
+        <div>
+          <strong>Flush-top Liquid Glass Dynamic Island</strong>
+          <div style="font-size:12px;color:var(--ink-2)">Attached square curved notch visible even when minimized</div>
+        </div>
+        <button class="chip" onclick="event.stopPropagation();toggleIslandVisible()">Toggle</button>
+      </div>
+
+      <div class="section-label">Memory, Privacy & License</div>
+      <div class="card row">
+        <div>
+          <strong>Local Memory</strong>
+          <div id="memSub" style="font-size:12px;color:var(--ink-2)">0 saved items</div>
+        </div>
+        <button class="chip" onclick="clearMemory()">Clear</button>
+      </div>
+      <div class="card">
+        <strong style="display:block;margin-bottom:4px">MIT License & Security Notice</strong>
+        <div style="font-size:12px;color:var(--ink-2);line-height:1.45">
+          Protected with constant-time PIN verification, rate limiting, HTTPS enforcement, and ask-before-install GitHub skills. Privacy & cookie consent applies to optional ad/analytics integrations.
+        </div>
+      </div>
+
+      <div class="section-label">QR Mobile ↔ PC Remote Control</div>
+      <div class="card qr-box">
+        <strong style="font-size:13px">Scan from Pangoli Android ("Open Live QR Scanner")</strong>
+        <img id="pcQrImg" alt="PC Pairing QR Code" />
+        <div id="pcServerInfo" style="font-size:12px;color:var(--ink-2)">Loading...</div>
+      </div>
+      <input id="phoneHost" class="input" placeholder="Phone IP Address (from Android Settings)" />
+      <input id="phonePin" class="input" placeholder="Phone 6-digit PIN" />
+      <input id="phoneCmd" class="input" placeholder="Command to run on Phone" />
+      <button class="btn" onclick="sendToPhone()">Send to Phone</button>
+      <div id="remoteStatus" style="font-size:13px;margin-top:8px;font-weight:600"></div>
+    </div>
+  </div>
+
+  <script>
+    let state = null;
+    let orbListening = false;
+    let orbPhase = 0;
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+      const page = document.getElementById('tab-' + name);
+      void page.offsetWidth;
+      page.classList.add('active');
+      document.querySelector(`.dock-btn[data-tab="${name}"]`).classList.add('active');
+    }
+    function openProviderPage(show) {
+      document.getElementById('connect-summary').style.display = show ? 'none' : 'block';
+      const prov = document.getElementById('connect-providers');
+      prov.style.display = show ? 'block' : 'none';
+      if (show) prov.style.animation = 'tabEnter 0.25s var(--ease)';
+    }
+    function onVoiceStatus(text, listening) {
+      orbListening = !!listening;
+      document.getElementById('wakeStatus').textContent = text;
+      document.getElementById('wakeLabel').textContent = listening ? 'Listening...' : 'Wake Me';
+    }
+
+    function drawOrb() {
+      const c = document.getElementById('orbCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      const cx = w / 2, cy = h / 2;
+      orbPhase += orbListening ? 0.055 : 0.022;
+      const r = 84 + (orbListening ? Math.sin(orbPhase * 3) * 5 : Math.sin(orbPhase) * 2.5);
+      const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FFD400';
+
+      ctx.clearRect(0, 0, w, h);
+
+      const halo = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.32);
+      halo.addColorStop(0, accentHex + '55');
+      halo.addColorStop(1, 'transparent');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 1.3, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+      const base = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r * 1.3);
+      base.addColorStop(0, '#FFFFFF');
+      base.addColorStop(0.45, accentHex);
+      base.addColorStop(1, '#0B0B0B');
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.globalCompositeOperation = 'screen';
+      const lx1 = cx + Math.cos(orbPhase) * r * 0.34;
+      const ly1 = cy + Math.sin(orbPhase * 1.2) * r * 0.30;
+      const g1 = ctx.createRadialGradient(lx1, ly1, 4, lx1, ly1, r * 0.85);
+      g1.addColorStop(0, 'rgba(255,255,255,0.92)');
+      g1.addColorStop(0.55, accentHex + '99');
+      g1.addColorStop(1, 'transparent');
+      ctx.fillStyle = g1;
+      ctx.beginPath(); ctx.arc(lx1, ly1, r * 0.85, 0, Math.PI * 2); ctx.fill();
+
+      const lx2 = cx + Math.cos(-orbPhase * 1.4) * r * 0.36;
+      const ly2 = cy + Math.sin(-orbPhase * 1.1 + 1) * r * 0.34;
+      const g2 = ctx.createRadialGradient(lx2, ly2, 4, lx2, ly2, r * 0.8);
+      g2.addColorStop(0, accentHex);
+      g2.addColorStop(1, 'transparent');
+      ctx.fillStyle = g2;
+      ctx.beginPath(); ctx.arc(lx2, ly2, r * 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2); ctx.stroke();
+
+      requestAnimationFrame(drawOrb);
+    }
+
+    async function init() {
+      state = await window.pywebview.api.get_state();
+      renderState();
+      drawOrb();
+    }
+
+    function applyThemeVars() {
+      if (!state) return;
+      const acc = state.accents.find(a => a.id === state.accentColorId) || state.accents[0];
+      document.documentElement.style.setProperty('--accent', acc.hex);
+      document.documentElement.style.setProperty('--on-accent', acc.darkText ? '#0B0B0B' : '#FFFFFF');
+    }
+
+    function renderState() {
+      if (!state) return;
+      applyThemeVars();
+      document.body.classList.toggle('dark', !!state.darkMode);
+      document.getElementById('swDark').classList.toggle('on', !!state.darkMode);
+      document.getElementById('swConv').classList.toggle('on', !!state.conversationalMode);
+      document.getElementById('swCursor').classList.toggle('on', state.showCursor !== false);
+      document.getElementById('memSub').textContent = (state.memoryCount || 0) + ' saved items';
+      document.getElementById('darkSub').textContent = state.darkMode ? 'Dark obsidian surface active' : 'Light white surface active';
+
+      const hk = (state.hotkey || 'Space').toUpperCase();
+      document.getElementById('hotkeyBadge').textContent = 'Ctrl + ' + hk;
+      document.getElementById('inpHotkey').value = hk;
+
+      const accChips = document.getElementById('accentChips');
+      accChips.innerHTML = '';
+      state.accents.forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (a.id === state.accentColorId ? ' active' : '');
+        b.innerHTML = `<span class="swatch" style="background:${a.hex}"></span>${a.name}`;
+        b.onclick = async () => {
+          state.accentColorId = a.id;
+          await window.pywebview.api.set_accent_color(a.id);
+          renderState();
+        };
+        accChips.appendChild(b);
+      });
+
+      const isEleven = state.voiceEngine === 'elevenlabs';
+      document.getElementById('engOpen').className = 'chip' + (!isEleven ? ' active' : '');
+      document.getElementById('engEleven').className = 'chip' + (isEleven ? ' active' : '');
+      document.getElementById('openVoiceWrap').style.display = isEleven ? 'none' : 'flex';
+      document.getElementById('elevenWrap').style.display = isEleven ? 'block' : 'none';
+      document.getElementById('inpElevenKey').value = state.elevenLabsKey || '';
+
+      const ov = document.getElementById('openVoiceWrap');
+      ov.innerHTML = '';
+      state.openVoices.forEach(v => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (v.id === state.openVoice ? ' active' : '');
+        b.textContent = v.name;
+        b.onclick = async () => {
+          state.openVoice = v.id;
+          await window.pywebview.api.set_voice_config('opensource', v.id, state.elevenLabsKey, state.elevenVoiceId);
+          renderState();
+        };
+        ov.appendChild(b);
+      });
+
+      const ev = document.getElementById('elevenVoiceChips');
+      ev.innerHTML = '';
+      state.elevenVoices.forEach(v => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (v.id === state.elevenVoiceId ? ' active' : '');
+        b.textContent = v.name;
+        b.onclick = async () => {
+          state.elevenVoiceId = v.id;
+          await window.pywebview.api.set_voice_config('elevenlabs', state.openVoice, document.getElementById('inpElevenKey').value.trim(), v.id);
+          renderState();
+        };
+        ev.appendChild(b);
+      });
+
+      const activeProv = state.providers.find(p => p.id === state.providerId) || state.providers[0];
+      document.getElementById('summaryProvider').textContent = activeProv.name;
+      document.getElementById('detProvider').textContent = activeProv.name;
+      document.getElementById('detBase').textContent = state.baseUrl;
+      document.getElementById('detModel').textContent = state.model;
+      document.getElementById('detKey').textContent = state.apiKey ? '••••' + state.apiKey.slice(-4) : 'Not set';
+      const badge = document.getElementById('summaryBadge');
+      badge.textContent = (state.apiKey || state.providerId === 'ollama') ? 'Configure' : 'Connect key';
+      badge.className = (state.apiKey || state.providerId === 'ollama') ? 'badge ok' : 'badge';
+
+      document.getElementById('inpBaseUrl').value = state.baseUrl;
+      document.getElementById('inpModel').value = state.model;
+      document.getElementById('inpApiKey').value = state.apiKey;
+      document.getElementById('pcServerInfo').textContent = `IP: ${state.pcIp}:${state.pcPort}  •  PIN: ${state.pcPin}`;
+      if (state.qrDataUrl) document.getElementById('pcQrImg').src = state.qrDataUrl;
+      document.getElementById('phoneHost').value = state.phoneHost || '';
+      document.getElementById('phonePin').value = state.phonePin || '';
+
+      const pList = document.getElementById('providerList');
+      pList.innerHTML = '';
+      state.providers.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'card row clickable';
+        if (p.id === state.providerId) div.style.borderColor = 'var(--accent)';
+        div.innerHTML = `<div><strong>${p.name}</strong><div style="font-size:12px;color:var(--ink-2)">${p.defaultModel}</div></div>${p.id===state.providerId?'<span class="badge">Active</span>':''}`;
+        div.onclick = () => {
+          state.providerId = p.id;
+          state.baseUrl = p.defaultBaseUrl;
+          state.model = p.defaultModel;
+          renderState();
+        };
+        pList.appendChild(div);
+      });
+
+      const mChips = document.getElementById('modelChips');
+      mChips.innerHTML = '';
+      activeProv.recommendedModels.forEach(m => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (m === document.getElementById('inpModel').value ? ' active' : '');
+        btn.textContent = m;
+        btn.onclick = () => {
+          state.model = m;
+          document.getElementById('inpModel').value = m;
+          renderState();
+        };
+        mChips.appendChild(btn);
+      });
+    }
+
+    async function saveHotkey() {
+      const val = document.getElementById('inpHotkey').value.trim();
+      const res = await window.pywebview.api.set_hotkey(val);
+      state.hotkey = res.hotkey;
+      document.getElementById('hotkeyStatus').textContent = res.message;
+      renderState();
+    }
+    async function setVoiceEngine(eng) {
+      state.voiceEngine = eng;
+      await window.pywebview.api.set_voice_config(eng, state.openVoice, document.getElementById('inpElevenKey').value.trim(), state.elevenVoiceId);
+      renderState();
+    }
+    async function saveElevenConfig() {
+      state.elevenLabsKey = document.getElementById('inpElevenKey').value.trim();
+      await window.pywebview.api.set_voice_config(state.voiceEngine, state.openVoice, state.elevenLabsKey, state.elevenVoiceId);
+    }
+    async function toggleConversational() {
+      state.conversationalMode = !state.conversationalMode;
+      await window.pywebview.api.set_conversational(state.conversationalMode);
+      renderState();
+    }
+    async function saveConn() {
+      state.baseUrl = document.getElementById('inpBaseUrl').value.trim();
+      state.model = document.getElementById('inpModel').value.trim();
+      state.apiKey = document.getElementById('inpApiKey').value.trim();
+      await window.pywebview.api.save_ai(state.providerId, state.baseUrl, state.model, state.apiKey);
+      document.getElementById('connStatus').textContent = 'Saved configuration.';
+      renderState();
+    }
+    async function testConn() {
+      await saveConn();
+      document.getElementById('connStatus').textContent = 'Testing...';
+      const res = await window.pywebview.api.test_ai();
+      document.getElementById('connStatus').textContent = res.message;
+    }
+    async function toggleDark() {
+      state.darkMode = !state.darkMode;
+      await window.pywebview.api.set_dark_mode(state.darkMode);
+      renderState();
+    }
+    async function toggleIslandVisible() {
+      await window.pywebview.api.toggle_island();
+    }
+    async function toggleCursor() {
+      state.showCursor = state.showCursor === false ? true : false;
+      await window.pywebview.api.set_show_cursor(state.showCursor);
+      renderState();
+    }
+    async function clearMemory() {
+      state.memoryCount = await window.pywebview.api.clear_memory();
+      renderState();
+    }
+    async function wakeAndListen() {
+      onVoiceStatus('Listening via PC microphone...', true);
+      await window.pywebview.api.listen_once();
+    }
+    async function runTypedCommand() {
+      const el = document.getElementById('cmdInput');
+      const cmd = el.value.trim();
+      if (!cmd) return;
+      el.value = '';
+      await runCmd(cmd);
+    }
+    async function runCmd(cmd) {
+      onVoiceStatus('Running: ' + cmd, false);
+      await window.pywebview.api.run_pc_command(cmd);
+    }
+    async function sendToPhone() {
+      const host = document.getElementById('phoneHost').value.trim();
+      const pin = document.getElementById('phonePin').value.trim();
+      const cmd = document.getElementById('phoneCmd').value.trim();
+      const res = await window.pywebview.api.send_to_phone(host, pin, cmd);
+      document.getElementById('remoteStatus').textContent = res.message;
+      if (res.ok) document.getElementById('phoneCmd').value = '';
+    }
+    window.addEventListener('pywebviewready', init);
+  </script>
+</body>
+</html>

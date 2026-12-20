@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Pangoli</string>
+    <string name="accessibility_service_label">Pangoli Hands-Free Control</string>
+    <string name="accessibility_service_description">Allows Pangoli to read the current screen, tap, scroll, type, and open apps to carry out your voice commands.</string>
+</resources>

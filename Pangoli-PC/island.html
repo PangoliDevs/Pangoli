@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: transparent;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      user-select: none;
+    }
+    .island {
+      width: 344px;
+      height: 48px;
+      margin: 4px auto;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(22, 22, 20, 0.90), rgba(11, 11, 11, 0.84));
+      backdrop-filter: blur(26px) saturate(170%);
+      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      border: 1.4px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.35),
+        inset -1px -1px 0 rgba(255, 212, 0, 0.25),
+        0 10px 26px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #FFFFFF;
+      -webkit-app-region: drag;
+    }
+    .wave { display: flex; align-items: center; gap: 3px; height: 20px; -webkit-app-region: no-drag; cursor: pointer; }
+    .wave span {
+      width: 3.5px; border-radius: 4px; background: #FFD400;
+      animation: pulse 0.8s ease-in-out infinite alternate;
+    }
+    .wave span:nth-child(1) { height: 10px; animation-delay: 0s; }
+    .wave span:nth-child(2) { height: 18px; animation-delay: 0.14s; }
+    .wave span:nth-child(3) { height: 13px; animation-delay: 0.28s; }
+    .wave span:nth-child(4) { height: 20px; animation-delay: 0.10s; }
+    .wave span:nth-child(5) { height: 11px; animation-delay: 0.22s; }
+    .wave.idle span { animation: none; height: 6px; opacity: 0.65; }
+    @keyframes pulse { from { transform: scaleY(0.5); } to { transform: scaleY(1.12); } }
+    .label {
+      flex: 1; font-size: 13px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      cursor: pointer; -webkit-app-region: no-drag;
+    }
+    .btn {
+      width: 26px; height: 26px; border-radius: 999px; border: none;
+      background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+      font-size: 14px; cursor: pointer; -webkit-app-region: no-drag;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn:hover { background: #FFD400; color: #0B0B0B; }
+  </style>
+</head>
+<body>
+  <div class="island">
+    <div id="wave" class="wave idle" onclick="triggerListen()" title="Speak to Pangoli">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div id="txt" class="label" onclick="triggerListen()">Pangoli Ready — Click to speak</div>
+    <button class="btn" onclick="showMain()" title="Open Pangoli">⤢</button>
+    <button class="btn" onclick="hideIsland()" title="Hide Island">×</button>
+  </div>
+  <script>
+    const API_BASE = 'http://127.0.0.1:8766';
+    function setIslandStatus(text, listening) {
+      document.getElementById('txt').textContent = text;
+      const w = document.getElementById('wave');
+      if (listening) w.classList.remove('idle'); else w.classList.add('idle');
+    }
+    async function pollStatus() {
+      try {
+        const res = await fetch(API_BASE + '/status');
+        if (res.ok) {
+          const data = await res.json();
+          setIslandStatus(data.status || 'Pangoli Ready', !!data.listening);
+        }
+      } catch (e) {}
+    }
+    async function triggerListen() {
+      setIslandStatus('Listening (4s)...', true);
+      try { await fetch(API_BASE + '/listen', { method: 'POST' }); } catch (e) {}
+    }
+    async function showMain() {
+      try { await fetch(API_BASE + '/show_main', { method: 'POST' }); } catch (e) {}
+    }
+    async function hideIsland() {
+      try { await fetch(API_BASE + '/hide_island', { method: 'POST' }); } catch (e) {}
+    }
+    setInterval(pollStatus, 400);
+    pollStatus();
+  </script>
+</body>
+</html>
