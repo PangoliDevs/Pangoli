@@ -35,6 +35,7 @@ data class PangoliShortcut(
 
 object ThemeAccents {
     val options = listOf(
+        ThemeAccentOption("nightsky", "Night Sky & White", 0xFFFFFFFF, true),
         ThemeAccentOption("yellow", "Electric Yellow", 0xFFFFD400, true),
         ThemeAccentOption("emerald", "Neon Emerald", 0xFF22C55E, true),
         ThemeAccentOption("cyan", "Ice Cyan", 0xFF06B6D4, true),
@@ -158,7 +159,7 @@ class PangoliPrefs(context: Context) {
         set(value) = prefs.edit().putBoolean("dark_mode", value).apply()
 
     var accentColorId: String
-        get() = prefs.getString("accent_color_id", "yellow") ?: "yellow"
+        get() = prefs.getString("accent_color_id", "nightsky") ?: "nightsky"
         set(value) = prefs.edit().putString("accent_color_id", value).apply()
 
     var selectedProviderId: String
@@ -321,5 +322,33 @@ class PangoliPrefs(context: Context) {
 
     fun clearMemory() {
         prefs.edit().remove("memory_json").apply()
+    }
+
+    // --- Persistent Correction Memory ---
+    fun getCorrections(): List<Pair<String, String>> {
+        val raw = prefs.getString("corrections_json", null) ?: return emptyList()
+        return runCatching {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val obj = arr.getJSONObject(i)
+                obj.getString("from") to obj.getString("to")
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun addCorrection(wrong: String, right: String) {
+        val f = wrong.trim()
+        val t = right.trim()
+        if (f.isEmpty() || t.isEmpty()) return
+        val updated = (getCorrections().filterNot { it.first.equals(f, ignoreCase = true) } + (f to t)).takeLast(60)
+        val arr = JSONArray()
+        updated.forEach { (from, to) ->
+            arr.put(JSONObject().put("from", from).put("to", to))
+        }
+        prefs.edit().putString("corrections_json", arr.toString()).apply()
+    }
+
+    fun clearCorrections() {
+        prefs.edit().remove("corrections_json").apply()
     }
 }

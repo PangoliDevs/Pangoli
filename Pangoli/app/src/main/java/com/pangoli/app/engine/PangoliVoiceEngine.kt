@@ -25,13 +25,33 @@ class PangoliVoiceEngine(
     private var mediaPlayer: MediaPlayer? = null
     private var pendingDoneCallback: (() -> Unit)? = null
 
+    @Volatile
+    var isSpeaking: Boolean = false
+        private set
+
+    fun stopSpeaking() {
+        isSpeaking = false
+        pendingDoneCallback = null
+        runCatching { tts?.stop() }
+        runCatching {
+            mediaPlayer?.let {
+                if (it.isPlaying) it.stop()
+                it.release()
+            }
+            mediaPlayer = null
+        }
+    }
+
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             tts?.language = Locale.US
             ttsReady = true
             tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(utteranceId: String?) {}
+                override fun onStart(utteranceId: String?) {
+                    isSpeaking = true
+                }
                 override fun onDone(utteranceId: String?) {
+                    isSpeaking = false
                     val cb = pendingDoneCallback
                     pendingDoneCallback = null
                     cb?.invoke()
@@ -39,6 +59,7 @@ class PangoliVoiceEngine(
 
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
+                    isSpeaking = false
                     val cb = pendingDoneCallback
                     pendingDoneCallback = null
                     cb?.invoke()
@@ -74,6 +95,7 @@ class PangoliVoiceEngine(
             }
             tts?.setPitch(pitch)
             tts?.setSpeechRate(1.03f)
+            isSpeaking = true
             pendingDoneCallback = onFinished
             tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pangoli_${System.currentTimeMillis()}")
         }
@@ -111,13 +133,16 @@ class PangoliVoiceEngine(
                     mediaPlayer = MediaPlayer().apply {
                         setDataSource(tempMp3.absolutePath)
                         setOnCompletionListener {
+                            isSpeaking = false
                             onFinished()
                         }
                         setOnErrorListener { _, _, _ ->
+                            isSpeaking = false
                             onFinished()
                             true
                         }
                         prepare()
+                        isSpeaking = true
                         start()
                     }
                 }

@@ -47,23 +47,23 @@ fun buildPangoliColors(darkMode: Boolean, accentId: String): PangoliColors {
 
     return if (darkMode) {
         PangoliColors(
-            canvas = Color(0xFF0B0B0B),
-            surface = Color(0xFF151515),
-            border = Color(0xFF282825),
+            canvas = Color(0xFF09132B),
+            surface = Color(0xFF102044),
+            border = Color(0xFF233B6E),
             inkPrimary = Color(0xFFFFFFFF),
-            inkSecondary = Color(0xFFA6A6A0),
+            inkSecondary = Color(0xFFB9C8E8),
             accent = accent,
             onAccent = onAccent,
             accentSoft = accent.copy(alpha = 0.16f),
             success = Color(0xFF39A96B),
-            glassFill = Color(0xCC141414),
-            glassBorder = Color(0xFF33332E),
+            glassFill = Color(0xCC0B1836),
+            glassBorder = Color(0xFF2E4B87),
             reflectionBorder = Brush.linearGradient(
                 colors = listOf(
                     Color(0xB3FFFFFF),
                     accent.copy(alpha = 0.45f),
                     Color(0x33FFFFFF),
-                    Color(0xFF242420)
+                    Color(0xFF1B3363)
                 )
             ),
             isDark = true
@@ -71,22 +71,22 @@ fun buildPangoliColors(darkMode: Boolean, accentId: String): PangoliColors {
     } else {
         PangoliColors(
             canvas = Color(0xFFFFFFFF),
-            surface = Color(0xFFF6F6F3),
-            border = Color(0xFFE5E5E0),
-            inkPrimary = Color(0xFF0B0B0B),
-            inkSecondary = Color(0xFF555550),
-            accent = accent,
-            onAccent = onAccent,
-            accentSoft = accent.copy(alpha = 0.18f),
+            surface = Color(0xFFF3F6FC),
+            border = Color(0xFFD6E0F2),
+            inkPrimary = Color(0xFF09132B),
+            inkSecondary = Color(0xFF475C85),
+            accent = if (accentId == "nightsky") Color(0xFF09132B) else accent,
+            onAccent = if (accentId == "nightsky") Color(0xFFFFFFFF) else onAccent,
+            accentSoft = Color(0xFF163063).copy(alpha = 0.14f),
             success = Color(0xFF1E7A4C),
             glassFill = Color(0xD9FFFFFF),
-            glassBorder = Color(0xFFE0DFD8),
+            glassBorder = Color(0xFFD6E0F2),
             reflectionBorder = Brush.linearGradient(
                 colors = listOf(
                     Color(0xFFFFFFFF),
-                    accent.copy(alpha = 0.50f),
-                    Color(0xFFE0DFD8),
-                    Color(0xFFD0CFC8)
+                    Color(0xFF163063).copy(alpha = 0.35f),
+                    Color(0xFFD6E0F2),
+                    Color(0xFFC2D0EA)
                 )
             ),
             isDark = false
@@ -94,7 +94,7 @@ fun buildPangoliColors(darkMode: Boolean, accentId: String): PangoliColors {
     }
 }
 
-val LocalPangoliColors = staticCompositionLocalOf { buildPangoliColors(true, "yellow") }
+val LocalPangoliColors = staticCompositionLocalOf { buildPangoliColors(true, "nightsky") }
 
 private val PangoliTypography = Typography(
     headlineMedium = TextStyle(
@@ -133,7 +133,7 @@ private val PangoliTypography = Typography(
 @Composable
 fun PangoliTheme(
     darkMode: Boolean,
-    accentId: String = "yellow",
+    accentId: String = "nightsky",
     content: @Composable () -> Unit
 ) {
     val palette = buildPangoliColors(darkMode, accentId)

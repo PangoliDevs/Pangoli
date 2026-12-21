@@ -28,7 +28,7 @@ This page documents every currently known bug/limitation in **Pangoli v1.0.1** a
    - Roblox renders many game tiles inside custom views; if the `Continue` / `Recently Played` header text isn't exposed to Accessibility, Pangoli may need the game name spoken directly.
 4. **PC `Pangoli.exe` is large (~198 MB) and uses Python + WebView2**
    - Packaging Python, `cv2`, `numpy`, `edge-tts`, and `pywebview` with PyInstaller makes the single-file executable large and heavier on RAM than a native binary.
-   - **Planned:** Evaluate porting the PC backend/overlay to **Rust** (e.g., Tauri or a native Win32 Rust daemon) in a future release to significantly reduce RAM, disk size, and startup time.
+   - **In progress:** A lightweight zero-dependency Rust scaffold has been added at `Pangoli-PC/rust_core/` (`Cargo.toml` + `src/main.rs`) as the starting point for migrating the PC backend and Dynamic Island to native Rust. (`rustc`/`cargo` was not installed on the build machine, so the current release continues to ship the Python/PyInstaller build.)
 5. **Voice transcription relies on platform/Google STT**
    - Poor internet connectivity can slow down or drop transcription, and niche names/slang may occasionally be misheard.
 6. **Non-English UI labels**

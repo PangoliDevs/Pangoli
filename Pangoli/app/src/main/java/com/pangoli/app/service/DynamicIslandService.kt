@@ -37,6 +37,7 @@ import com.pangoli.app.R
 import com.pangoli.app.data.PangoliPrefs
 import com.pangoli.app.data.ThemeAccents
 import com.pangoli.app.engine.CommandAutoCorrect
+import com.pangoli.app.engine.PangoliAgentRules
 import com.pangoli.app.engine.PangoliAiClient
 import com.pangoli.app.engine.PangoliTools
 import com.pangoli.app.engine.PangoliVoiceEngine
@@ -105,7 +106,7 @@ class DynamicIslandService : Service() {
     private var islandReplyScroll: ScrollView? = null
     private var islandReplyText: TextView? = null
     private var currentMode: String = "idle"
-    private var currentAccentInt: Int = Color.parseColor("#FFD400")
+    private var currentAccentInt: Int = Color.parseColor("#FFFFFF")
     private var speechRecognizer: SpeechRecognizer? = null
     private var execJob: Job? = null
     private var retryCount = 0
@@ -171,9 +172,9 @@ class DynamicIslandService : Service() {
         val fillDrawable = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(
-                Color.parseColor("#F0191917"),
-                Color.parseColor("#EB0C0C0B"),
-                Color.parseColor("#F0141412")
+                Color.parseColor("#F0163063"),
+                Color.parseColor("#EB09132B"),
+                Color.parseColor("#F00E1E40")
             )
         ).apply {
             shape = GradientDrawable.RECTANGLE
@@ -501,6 +502,10 @@ class DynamicIslandService : Service() {
     }
 
     private fun startVoiceMemoListening() {
+        // Barge-in: immediately interrupt any active TTS before opening the mic
+        if (voiceEngine.isSpeaking) {
+            voiceEngine.stopSpeaking()
+        }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             updateIslandText("Voice recognizer unavailable", "Tap to retry")
             return
@@ -556,9 +561,21 @@ class DynamicIslandService : Service() {
             val l = c.lowercase()
             listOf("instagram", "insta", "roblox", "chrome", "youtube", "whatsapp", "search", "play", "open", "latest", "copy", "link").any { l.contains(it) }
         } ?: candidates.firstOrNull().orEmpty()
-                    val corrected = CommandAutoCorrect.normalize(raw)
+        val corrected = PangoliAgentRules.applyCorrections(CommandAutoCorrect.normalize(raw), prefs)
                     if (corrected.isNotBlank()) {
                         val lower = corrected.lowercase()
+                        // Capture persistent user corrections ("when I say X do Y", "not X use Y")
+                        PangoliAgentRules.detectCorrection(corrected)?.let { (wrong, right) ->
+                            prefs.addCorrection(wrong, right)
+                            val reply = "Got it. Next time I'll use $right for $wrong."
+                            scope.launch {
+                                updateIslandText(reply, "Correction saved")
+                                voiceEngine.speak(reply) {
+                                    if (prefs.conversationalMode) scope.launch { startVoiceMemoListening() }
+                                }
+                            }
+                            return
+                        }
                         if (lower in listOf("stop", "bye", "goodbye", "cancel", "that's all", "nothing")) {
                             scope.launch {
                                 updateIslandText("Okay, talk soon!", "Closing")
@@ -698,7 +715,12 @@ class DynamicIslandService : Service() {
                         ?.firstOrNull()
                         .orEmpty()
                     if (partial.isNotBlank()) {
-                        islandLabel?.text = CommandAutoCorrect.normalize(partial)
+                        // Streaming STT barge-in + live transcript preview
+                        if (voiceEngine.isSpeaking) voiceEngine.stopSpeaking()
+                        val liveText = PangoliAgentRules.applyCorrections(CommandAutoCorrect.normalize(partial), prefs)
+                        islandLabel?.visibility = View.VISIBLE
+                        islandLabel?.text = liveText
+                        PangoliStateBus.setTranscript(liveText)
                     }
                 }
 
@@ -723,6 +745,7 @@ class DynamicIslandService : Service() {
         execJob = scope.launch {
             val maxSteps = if (prefs.autoExecuteEnabled) 12 else 1
             val history = mutableListOf<String>()
+            val feedbackLog = mutableListOf<String>()
 
             for (step in 0 until maxSteps) {
                 val a11y = PangoliAccessibilityService.instance
@@ -732,7 +755,16 @@ class DynamicIslandService : Service() {
                         if (a11y.hasActiveElements()) return@repeat
                     }
                 }
+                val screenFpBefore = a11y?.screenFingerprint() ?: 0
                 val screenSummary = a11y?.captureScreenSummary() ?: "Accessibility not enabled"
+                val structuredCtx = PangoliAgentRules.buildStructuredContext(
+                    prefs = prefs,
+                    userCommand = command,
+                    stepIndex = step,
+                    screenFingerprint = screenFpBefore,
+                    screenSummary = screenSummary,
+                    feedbackLog = feedbackLog
+                )
                 updateIslandText("Step ${step + 1}...", command)
 
                 val action = PangoliAiClient.planNextAction(
@@ -743,7 +775,8 @@ class DynamicIslandService : Service() {
                     userCommand = command,
                     screenSummary = screenSummary,
                     stepIndex = step,
-                    history = history
+                    history = history,
+                    structuredContext = structuredCtx
                 )
 
                 if (action.say.isNotBlank()) {
@@ -827,7 +860,11 @@ class DynamicIslandService : Service() {
                     }
                     else -> false
                 }
-                history.add("Step $step: ${action.action}(${action.ref.ifBlank { action.target.ifBlank { action.text } }}) -> $ok")
+                val screenFpAfter = a11y.screenFingerprint()
+                val screenChanged = screenFpAfter != screenFpBefore
+                val targetLabel = action.ref.ifBlank { action.target.ifBlank { action.text } }
+                history.add("Step $step: ${action.action}($targetLabel) -> $ok")
+                feedbackLog.add("step=$step action=${action.action} target=$targetLabel ok=$ok screen_changed=$screenChanged")
                 delay(420)
             }
         }

@@ -1,0 +1,9 @@
+[package]
+name = "pangoli_core"
+version = "0.1.0"
+edition = "2021"
+description = "Lightweight native Rust core daemon scaffold for Pangoli PC (low RAM & disk footprint)"
+
+[dependencies]
+# Zero-bloat std-only baseline ready for Win32 / tray / IPC expansion:
+# windows = { version = "0.58", features = ["Win32_UI_WindowsAndMessaging"] }

@@ -28,7 +28,10 @@
 
 ## What's New in v1.0.1
 
-- **New Night-Sky Pangolin Logo:** Unified pure white pangolin silhouette on a deep night-sky blue gradient across Android, Windows `Pangoli.exe`, Dynamic Island, and the installation site.
+- **New Night-Sky & White Default Theme + Logo:** Deep night-sky blue (`#09132B` / `#102044`) with crisp white accents and the white pangolin silhouette logo across Android, Windows `Pangoli.exe`, Dynamic Island, and the installation site.
+- **Explicit Rules, Persistent Correction Memory, Context & Feedback Loops:** Ships with `RULES.md` (and Android `PangoliAgentRules.kt`), saves spoken corrections (`"when I say X do Y"`, `"not X use Y"`), injects structured JSON context (active screen, memories, corrections, recent feedback) into every AI step, and reports `screen_changed` outcomes back to the planner.
+- **Streaming STT with Barge-In & Turn-Detection:** Live partial transcripts inside the Dynamic Island, instant TTS interruption when you tap or start speaking, and longer/adaptive silence handling.
+- **Rust Core Scaffold:** Added `Pangoli-PC/rust_core/` as the lightweight starting point for lowering PC RAM and binary size.
 - **Opensky-Style Engine & 4-Mode Dynamic Island:** Fast ref-indexed control maps, 2-layer mountain-ridge voice waveform (flat when silent), working spinner, expandable reply sheet, and mathematically centered Stop/Mic button.
 - **Instagram & Roblox Automation (Android):**
   - Instagram: if a video/reel is playing on open, copies the link first, goes back/home, opens Search, and searches your query.
