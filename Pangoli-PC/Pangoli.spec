@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
 
-datas = [('ui.html', '.'), ('cursor_arrow.png', '.'), ('cursor_hand.png', '.')]
+datas = [('ui.html', '.'), ('cursor_arrow.png', '.'), ('cursor_hand.png', '.'), ('pangoli_logo.png', '.')]
 binaries = []
 hiddenimports = ['cv2']
 tmp_ret = collect_all('webview')

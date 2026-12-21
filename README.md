@@ -4,11 +4,13 @@
   <p><strong>A free, autonomous, hands-free AI assistant for Android and Windows PC</strong></p>
   <p>A free version of SkyDive by OpenAI, built as an independent open-source project.</p>
   <p>
-    <a href="https://github.com/PangoliDevs/Pangoli/releases/latest"><strong>Download Pangoli-v1.0.0.apk</strong></a>
+    <a href="https://pangolidevs.github.io/Pangoli/"><strong>Installation Website</strong></a>
     &nbsp;|&nbsp;
-    <a href="#installation">Installation</a>
+    <a href="https://github.com/PangoliDevs/Pangoli/releases/latest"><strong>Download Pangoli-v1.0.1.apk</strong></a>
     &nbsp;|&nbsp;
     <a href="#voice-commands">Voice Commands</a>
+    &nbsp;|&nbsp;
+    <a href="KNOWN_ISSUES.md">Known Issues &amp; Meanings</a>
     &nbsp;|&nbsp;
     <a href="SECURITY.md">Security</a>
     &nbsp;|&nbsp;
@@ -24,27 +26,16 @@
 
 > **Note:** Pangoli is an independent community project licensed under MIT. It is not affiliated with or endorsed by OpenAI.
 
-## Key Features
+## What's New in v1.0.1
 
-- **Liquid Glass Dynamic Island**
-  - **Android:** Floating curved pill overlay at the top with voice-reactive waveform (moves only while you speak).
-  - **Windows PC:** Flush-top curved-bottom notch overlay with soft Gaussian-blurred glass highlights and adaptive mic sensitivity.
-- **Step-by-Step Verified Automation**
-  - Executes multi-step commands sequentially and checks the screen after each action (for example, opening Chrome, selecting an available profile if `"Who's using Chrome?"` appears, focusing the search bar, typing your query, and confirming results loaded).
-- **Custom Animated Pixel Cursor**
-  - Stays visible while Pangoli is active, tweens smoothly to every target, and plays a crisp click sound.
-- **Phone-to-PC Remote Control with QR Pairing**
-  - Link your Android phone and Windows PC by scanning the QR code, then send typed or **spoken** commands from mobile straight to your laptop.
-- **Camera Vision & Memory**
-  - Ask `"what am I holding"` or `"how many calories is this"` to capture a quick frame for analysis without opening the camera app.
-  - Local memory persists facts you tell Pangoli (stored strictly on your device).
-- **Internet Diagnostics & GitHub Skills**
-  - Diagnose slow Wi-Fi / DNS issues and flush DNS automatically on PC.
-  - Searches GitHub for helpful skills on project tasks and always asks for confirmation before installing.
-- **Custom Themes & Voices**
-  - Default **Black & Electric Yellow** dark mode with 7 selectable accent colors and Light/Dark toggle.
-  - Open-source neural voices (`edge-tts` on PC, Android TTS) plus optional ElevenLabs support.
-  - Global PC hotkey (`Ctrl + Space` by default, configurable in Settings).
+- **New Night-Sky Pangolin Logo:** Unified pure white pangolin silhouette on a deep night-sky blue gradient across Android, Windows `Pangoli.exe`, Dynamic Island, and the installation site.
+- **Opensky-Style Engine & 4-Mode Dynamic Island:** Fast ref-indexed control maps, 2-layer mountain-ridge voice waveform (flat when silent), working spinner, expandable reply sheet, and mathematically centered Stop/Mic button.
+- **Instagram & Roblox Automation (Android):**
+  - Instagram: if a video/reel is playing on open, copies the link first, goes back/home, opens Search, and searches your query.
+  - Roblox: plays your latest game from Continue / Recently Played or searches Roblox directly.
+- **Better Listening & Clean Human Replies:** Multi-candidate voice recognition, longer silence patience, no raw `action = ...` text leaked into replies, and friendly **`Bruh , no tokens?`** error message when an AI provider fails or runs out of quota.
+- **PC App Fix & Larger Dynamic Island:** Fixed `pywebview` JS API introspection issue so `Pangoli.exe` opens reliably, and enlarged the PC Dynamic Island and its text.
+- **GitHub Pages Installation Site:** Live at **https://pangolidevs.github.io/Pangoli/**.
 
 ## Visual Assets
 
@@ -57,7 +48,9 @@
 ```text
 Pangoli/                  # Android app (Kotlin, Jetpack Compose, Accessibility, AdMob test IDs)
 Pangoli-PC/               # Windows PC companion (Python, pywebview, Win32 layered overlays)
+docs/                     # GitHub Pages installation website (pangolidevs.github.io/Pangoli)
 assets/                   # Shared app icon and pixel cursor sprites
+KNOWN_ISSUES.md           # Known bugs & what every error/status message means
 LICENSE                   # MIT License
 PRIVACY.md                # Privacy, cookies, and data handling notice
 SECURITY.md               # Security controls and vulnerability reporting
@@ -65,90 +58,54 @@ SECURITY.md               # Security controls and vulnerability reporting
 
 ## Installation
 
-### Android App (`Pangoli-v1.0.0.apk`)
+Visit the live installation page: **https://pangolidevs.github.io/Pangoli/**
 
-1. Download **`Pangoli-v1.0.0.apk`** from the [Releases](https://github.com/PangoliDevs/Pangoli/releases/latest) page.
-2. Open the APK on your Android phone (Android 8.0 / API 26 or newer) and allow installing from unknown sources if prompted.
-3. Complete the onboarding permissions:
-   - **Display over other apps** (for the Dynamic Island and cursor overlay)
-   - **Notifications**
-   - **Microphone**
-   - **Accessibility Service** (so Pangoli can tap, type, and verify steps on screen)
-   - **Default Digital Assistant** (optional, for instant wake-up)
-4. Open the **Connect** tab, pick a free AI provider, paste your API key, tap **Test & Save**, and then open **Voice** to tap **Wake Me**.
+### Android App (`Pangoli-v1.0.1.apk`)
 
-#### Building Android from Source
-
-```bash
-cd Pangoli
-# Requires JDK 17+, Android SDK (compileSdk 35, buildTools 36.0.0)
-# Create Pangoli/local.properties with your sdk.dir path
-.\gradlew.bat assembleDebug
-# Output: Pangoli/app/build/outputs/apk/debug/Pangoli-v1.0.0.apk
-```
-
-> Before publishing to Google Play, replace the official Google AdMob test IDs in `Pangoli/app/src/main/AndroidManifest.xml` and `Pangoli/app/src/main/java/com/pangoli/app/ui/components/AdMobBanner.kt` with your live IDs and enable Google UMP consent messaging.
+1. Download **`Pangoli-v1.0.1.apk`** from the [Releases](https://github.com/PangoliDevs/Pangoli/releases/latest) page.
+2. Open the APK on Android 8.0+ (API 26+) and allow installing from unknown sources if prompted.
+3. Grant Display over apps, Notifications, Microphone, and Accessibility Service.
+4. Open **Connect**, choose a free AI provider, paste your API key, tap **Test & Save**, then open **Voice** and tap **Wake Me**.
 
 ### Windows PC App (`Pangoli-PC`)
 
-1. Install **Python 3.12** on Windows 10/11.
-2. Install dependencies:
-   ```powershell
-   pip install pywebview pyinstaller pyautogui pygetwindow qrcode pillow sounddevice SpeechRecognition edge-tts uiautomation opencv-python-headless numpy
-   ```
-3. Run from source:
-   ```powershell
-   cd Pangoli-PC
-   python pangoli_pc.py
-   ```
-4. Or build a standalone `Pangoli.exe`:
-   ```powershell
-   cd Pangoli-PC
-   python -m PyInstaller --noconfirm Pangoli.spec
-   # Output: Pangoli-PC/dist/Pangoli.exe
-   ```
+```powershell
+git clone https://github.com/PangoliDevs/Pangoli.git
+cd Pangoli/Pangoli-PC
+pip install pywebview pyinstaller pyautogui pygetwindow qrcode pillow sounddevice SpeechRecognition edge-tts uiautomation opencv-python-headless numpy
+python pangoli_pc.py
+```
+
+Build standalone `Pangoli.exe`:
+
+```powershell
+cd Pangoli-PC
+python -m PyInstaller --noconfirm Pangoli.spec
+# Output: Pangoli-PC/dist/Pangoli.exe
+```
 
 ## Voice Commands
 
-### Apps & Browsing (PC & Mobile)
-- `"open chrome and search for example 13 rajab"` (opens Chrome, selects an available profile if prompted, verifies it opened, searches, and confirms results loaded)
-- `"open chrome and click on <profile name>"`
-- `"open youtube and search for <query>"`
-- `"open instagram and search for <username>"`
-- `"open notepad"` / `"open calculator"` / `"open explorer"` / `"open settings"`
+- `"open chrome and search for example 13 rajab"` (opens Chrome, picks any available profile if prompted, searches & verifies)
+- `"open instagram and search for BMW"` (copies playing video link first, goes home, searches BMW)
+- `"open roblox and play latest game"` (opens Roblox, picks latest game under Continue / Recently Played, taps Play)
+- `"open roblox and search for brookhaven"`
+- `"volume up"` / `"volume down"` / `"mute"` / `"play"` / `"pause"` / `"scroll down"` / `"scroll up"` / `"minimize all"`
+- `"press primary+l"` / `"press ctrl shift tab"` / `"press page down"` (PC)
+- `"what am I holding"` / `"how many calories is this"` (silent front-camera vision)
+- `"remember that <fact>"` / `"what do you remember"` (local memory)
+- `"why is my internet slow"` / `"fix internet"` (PC ping/DNS diagnostics)
+- `"create a presentation"` (searches GitHub skills and asks before installing)
+- `"open chrome on my pc"` (spoken mobile-to-PC remote control after QR pairing)
+- **`Ctrl + Space`** (configurable PC hotkey to wake Dynamic Island)
 
-### System & Media (PC)
-- `"volume up"` / `"volume down"` / `"mute"`
-- `"play"` / `"pause"`
-- `"scroll down"` / `"scroll up"`
-- `"minimize all"` / `"show desktop"`
-- Press **`Ctrl + Space`** (configurable in Settings) from anywhere on Windows to wake the Dynamic Island.
+## Known Bugs & Message Meanings
 
-### Camera Vision
-- `"what am I holding"`
-- `"how many calories is this"`
-- `"what is this"`
+See **[KNOWN_ISSUES.md](KNOWN_ISSUES.md)** for a full list of current bugs and what messages like **`Bruh , no tokens?`** or **`Done` (with no action)** mean (usually the AI provider didn't respond or ran out of tokens/quota).
 
-### Memory & Network Diagnostics
-- `"remember that <fact>"`
-- `"what do you remember"`
-- `"why is my internet slow"` / `"fix internet"`
+## Roadmap
 
-### GitHub Skills (Ask Before Install)
-- `"create a presentation"` (searches GitHub for relevant skills and asks for confirmation before cloning any repository)
-- Reply `"yes"` to install or `"no"` to skip.
-
-### Remote Mobile-to-PC Control
-- Pair your phone via **Settings -> Scan QR** using the QR code shown in the PC app.
-- Use **Speak to PC** (voice) or **Send to PC** (text) to run commands remotely on your laptop.
-
-## Security & Privacy
-
-- No API keys, tokens, or personal credentials are committed to this repository.
-- External AI provider calls enforce HTTPS (`network_security_config.xml` on Android and URL validation on PC).
-- Remote PC HTTP server uses constant-time PIN comparison (`hmac.compare_digest`), rate limiting (`HTTP 429` after 5 failed attempts/minute), and a `4096`-byte body cap.
-- Local preferences and memory stay on your device (`SharedPreferences` on Android, `~/.pangoli_pc.json` and `~/.pangoli_memory.json` on PC).
-- See [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md) for full details.
+- Evaluate a **Rust** core / Tauri shell for the Windows PC companion to dramatically reduce RAM usage, executable size, and startup time.
 
 ## License
 

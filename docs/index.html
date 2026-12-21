@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pangoli — Free Autonomous AI Assistant</title>
+  <meta name="description" content="Download and install Pangoli v1.0.1, a free autonomous hands-free AI assistant for Android and Windows PC." />
+  <link rel="icon" type="image/png" href="pangoli_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070d1e;
+      --bg-2: #0d1b3b;
+      --surface: rgba(15, 29, 62, 0.72);
+      --border: rgba(255, 255, 255, 0.12);
+      --ink: #f8faff;
+      --ink-2: #b9c8e8;
+      --accent: #ffd400;
+      --accent-ink: #0a1020;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #163063 0%, var(--bg) 52%, #050914 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; color: var(--ink); }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .nav-links { display: flex; gap: 18px; font-size: 14px; font-weight: 600; }
+    .nav-links a { color: var(--ink-2); }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+    .hero {
+      text-align: center; padding: 44px 18px 36px;
+      background: linear-gradient(180deg, rgba(22,48,99,0.45), rgba(9,19,43,0.62));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+    }
+    .hero img.logo {
+      width: 108px; height: 108px; border-radius: 26px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      margin-bottom: 18px;
+    }
+    .pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(255,212,0,0.14); border: 1px solid rgba(255,212,0,0.35);
+      color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(32px, 5vw, 52px); margin: 0 0 12px; letter-spacing: -0.03em; }
+    .lead { color: var(--ink-2); font-size: clamp(15px, 2.2vw, 18px); max-width: 660px; margin: 0 auto 26px; line-height: 1.55; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-radius: 14px; font-weight: 700; font-size: 15px;
+      background: var(--accent); color: var(--accent-ink); border: 0;
+      cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease;
+      text-decoration: none !important;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255,212,0,0.28); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08); color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.14); box-shadow: none; }
+    section { margin-top: 36px; }
+    h2 { font-size: 24px; margin: 0 0 14px; letter-spacing: -0.02em; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px;
+      backdrop-filter: blur(12px);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p, .card li { color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+    .card ol, .card ul { margin: 8px 0 0; padding-left: 18px; }
+    pre {
+      background: rgba(4, 8, 20, 0.85);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 14px; overflow-x: auto;
+      font-size: 13px; color: #dce8ff; margin: 12px 0 0;
+      position: relative;
+    }
+    .cmd-list { display: grid; gap: 10px; }
+    .cmd {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 16px; font-size: 14px;
+    }
+    .cmd code { color: var(--accent); font-weight: 600; }
+    .cmd span { color: var(--ink-2); text-align: right; font-size: 13px; }
+    .assets { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; justify-content: center; padding: 18px; }
+    .assets figure { margin: 0; text-align: center; }
+    .assets figcaption { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+    footer { margin-top: 48px; text-align: center; color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--border); padding-top: 22px; }
+    @media (max-width: 600px) { .cmd { flex-direction: column; align-items: flex-start; } .cmd span { text-align: left; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand">
+        <img src="pangoli_logo.png" alt="Pangoli logo" />
+        <span>Pangoli</span>
+      </div>
+      <div class="nav-links">
+        <a href="#install">Install</a>
+        <a href="#commands">Commands</a>
+        <a href="https://github.com/PangoliDevs/Pangoli/releases/tag/v1.0.1">v1.0.1</a>
+        <a href="https://github.com/PangoliDevs/Pangoli">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <img class="logo" src="pangoli_logo.png" alt="Pangoli night sky logo" />
+      <div class="pill">RELEASE v1.0.1 &bull; FREE &amp; OPEN SOURCE</div>
+      <h1>Hands-free AI control for Android &amp; Windows PC</h1>
+      <p class="lead">
+        A free, independent alternative inspired by SkyDive by OpenAI. Bring your own free AI provider key, wake the Dynamic Island, and let Pangoli execute verified step-by-step tasks across your apps.
+      </p>
+      <div class="cta-row">
+        <a class="btn" href="https://github.com/PangoliDevs/Pangoli/releases/download/v1.0.1/Pangoli-v1.0.1.apk">Download Android APK (v1.0.1)</a>
+        <a class="btn btn-ghost" href="https://github.com/PangoliDevs/Pangoli">View Source on GitHub</a>
+      </div>
+    </header>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Android App (v1.0.1)</h3>
+          <ol>
+            <li>Download <strong>Pangoli-v1.0.1.apk</strong> from the button above or <a href="https://github.com/PangoliDevs/Pangoli/releases/tag/v1.0.1">GitHub Releases</a>.</li>
+            <li>Open the APK on Android 8.0+ (API 26+) and allow installing from unknown sources.</li>
+            <li>Grant Display over apps, Notifications, Microphone, and Accessibility Service.</li>
+            <li>Open <strong>Connect</strong>, pick a free AI provider (Groq, Gemini, OpenRouter free), paste your API key, and tap <strong>Test &amp; Save</strong>.</li>
+            <li>Open <strong>Voice</strong> and tap <strong>Wake Me</strong> to launch the Dynamic Island.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Windows PC Companion</h3>
+          <p>Clone the repo and run from source or build a standalone <code>Pangoli.exe</code>:</p>
+          <pre>git clone https://github.com/PangoliDevs/Pangoli.git
+cd Pangoli/Pangoli-PC
+pip install pywebview pyinstaller pyautogui pygetwindow qrcode pillow sounddevice SpeechRecognition edge-tts uiautomation opencv-python-headless numpy
+python pangoli_pc.py</pre>
+          <pre>python -m PyInstaller --noconfirm Pangoli.spec</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="whats-new">
+      <h2>What&apos;s New in v1.0.1</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>New Night-Sky Pangolin Logo</h3>
+          <p>Unified white pangolin silhouette on a deep night-sky blue gradient across Android, Windows EXE, and Dynamic Island.</p>
+        </div>
+        <div class="card">
+          <h3>Opensky-Style Engine &amp; Island</h3>
+          <p>Fast ref-indexed control maps, 4-mode Dynamic Island (idle, listening wave, working spinner, reply sheet), and centered Stop/Mic button.</p>
+        </div>
+        <div class="card">
+          <h3>Instagram &amp; Roblox Flows</h3>
+          <p>Copies video link before searching on Instagram, plays your latest Roblox game from Continue / Recently Played, and searches Roblox cleanly.</p>
+        </div>
+        <div class="card">
+          <h3>Better Listening &amp; Clean Replies</h3>
+          <p>Multi-candidate voice matching, longer silence patience, plain human replies (no raw JSON), and larger PC Dynamic Island text.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="commands">
+      <h2>Voice Commands</h2>
+      <div class="cmd-list">
+        <div class="cmd"><code>&quot;open chrome and search for 13 rajab&quot;</code><span>Launches Chrome, picks a profile if prompted, searches &amp; verifies results</span></div>
+        <div class="cmd"><code>&quot;open instagram and search for BMW&quot;</code><span>Copies playing reel link first, goes home, opens Search &amp; searches BMW</span></div>
+        <div class="cmd"><code>&quot;open roblox and play latest game&quot;</code><span>Opens Roblox, selects latest game under Continue, taps Play</span></div>
+        <div class="cmd"><code>&quot;open roblox and search for brookhaven&quot;</code><span>Opens Roblox Search bar and searches</span></div>
+        <div class="cmd"><code>&quot;what am I holding&quot; / &quot;how many calories&quot;</code><span>Silent front-camera vision check without opening the camera app</span></div>
+        <div class="cmd"><code>&quot;remember that ...&quot; / &quot;why is my internet slow&quot;</code><span>Local memory &amp; PC DNS/ping diagnostics</span></div>
+        <div class="cmd"><code>&quot;open chrome on my pc&quot;</code><span>Spoken remote command from Android to your QR-paired PC</span></div>
+        <div class="cmd"><code>Ctrl + Space</code><span>Global Windows hotkey to wake the PC Dynamic Island</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Logos &amp; Cursor Sprites</h2>
+      <div class="card assets">
+        <figure>
+          <img src="pangoli_logo.png" width="84" style="border-radius:20px" alt="Pangoli App Icon" />
+          <figcaption>App Icon</figcaption>
+        </figure>
+        <figure>
+          <img src="cursor_arrow.png" width="52" alt="Arrow Cursor" />
+          <figcaption>Arrow Cursor</figcaption>
+        </figure>
+        <figure>
+          <img src="cursor_hand.png" width="52" alt="Hand Cursor" />
+          <figcaption>Hand Cursor</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer>
+      Pangoli is MIT-licensed and independent (not affiliated with OpenAI). &bull;
+      <a href="https://github.com/PangoliDevs/Pangoli/blob/main/KNOWN_ISSUES.md">Known Issues</a> &bull;
+      <a href="https://github.com/PangoliDevs/Pangoli/blob/main/PRIVACY.md">Privacy</a> &bull;
+      <a href="https://github.com/PangoliDevs/Pangoli/blob/main/SECURITY.md">Security</a> &bull;
+      <a href="https://github.com/PangoliDevs/Pangoli/blob/main/LICENSE">MIT License</a>
+    </footer>
+  </div>
+</body>
+</html>

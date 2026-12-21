@@ -25,7 +25,10 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.res.ResourcesCompat
@@ -94,8 +97,15 @@ class DynamicIslandService : Service() {
     private var windowManager: WindowManager? = null
     private var islandView: LinearLayout? = null
     private var islandLabel: TextView? = null
-    private var islandSubLabel: TextView? = null
-    private val waveBars = mutableListOf<View>()
+    private var islandWave: PangoliIslandWaveView? = null
+    private var islandSpinner: ProgressBar? = null
+    private var islandCloseBtn: TextView? = null
+    private var islandActionBtn: View? = null
+    private var islandReplyDivider: View? = null
+    private var islandReplyScroll: ScrollView? = null
+    private var islandReplyText: TextView? = null
+    private var currentMode: String = "idle"
+    private var currentAccentInt: Int = Color.parseColor("#FFD400")
     private var speechRecognizer: SpeechRecognizer? = null
     private var execJob: Job? = null
     private var retryCount = 0
@@ -155,14 +165,15 @@ class DynamicIslandService : Service() {
         val density = resources.displayMetrics.density
         val compact = prefs.islandCompactMode
         val accentInt = ThemeAccents.byId(prefs.accentColorId).hex.toInt()
+        currentAccentInt = accentInt
 
-        val pillRadius = 32f * density
+        val pillRadius = 26f * density
         val fillDrawable = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(
-                Color.parseColor("#E61C1C1A"),
-                Color.parseColor("#D90B0B0B"),
-                Color.parseColor("#E6151513")
+                Color.parseColor("#F0191917"),
+                Color.parseColor("#EB0C0C0B"),
+                Color.parseColor("#F0141412")
             )
         ).apply {
             shape = GradientDrawable.RECTANGLE
@@ -174,7 +185,7 @@ class DynamicIslandService : Service() {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = (pillRadius - insetPx).coerceAtLeast(0f)
             setColor(Color.TRANSPARENT)
-            setStroke((1.2f * density).toInt(), Color.parseColor("#99FFFFFF"))
+            setStroke((1.1f * density).toInt(), Color.parseColor("#73FFFFFF"))
         }
 
         val glassBg = LayerDrawable(arrayOf(fillDrawable, strokeDrawable)).apply {
@@ -182,42 +193,47 @@ class DynamicIslandService : Service() {
         }
 
         val container = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            val padH = (18 * density).toInt()
-            val padV = (12 * density).toInt()
+            orientation = LinearLayout.VERTICAL
+            val padH = (10 * density).toInt()
+            val padV = (8 * density).toInt()
             setPadding(padH, padV, padH, padV)
             background = glassBg
             outlineProvider = ViewOutlineProvider.BACKGROUND
             clipToOutline = true
             elevation = 16f * density
-            scaleX = 0.72f
-            scaleY = 0.72f
+            scaleX = 0.78f
+            scaleY = 0.78f
             alpha = 0f
         }
 
-        val waveRow = LinearLayout(this).apply {
+        val topRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (38 * density).toInt()
+            )
         }
-        waveBars.clear()
-        val barHeights = listOf(12, 22, 15, 24, 14)
-        barHeights.forEach { dpH ->
-            val bar = View(this).apply {
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 4f * density
-                    setColor(accentInt)
-                }
-                layoutParams = LinearLayout.LayoutParams(
-                    (4f * density).toInt(),
-                    (dpH * density).toInt()
-                ).apply {
-                    marginEnd = (3.5f * density).toInt()
-                }
+
+        // Left: Pangoli app icon (matches Opensky command bar icon slot)
+        val iconView = ImageView(this).apply {
+            setImageResource(R.drawable.ic_pangoli_launcher)
+            val sz = (30 * density).toInt()
+            layoutParams = LinearLayout.LayoutParams(sz, sz).apply {
+                marginEnd = (9 * density).toInt()
             }
-            waveBars.add(bar)
-            waveRow.addView(bar)
+            outlineProvider = ViewOutlineProvider.BACKGROUND
+            clipToOutline = true
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 8f * density
+                setColor(Color.parseColor("#111110"))
+            }
+            setOnClickListener {
+                startActivity(Intent(this@DynamicIslandService, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+            }
         }
 
         val fontBold: Typeface? = runCatching {
@@ -227,15 +243,31 @@ class DynamicIslandService : Service() {
             ResourcesCompat.getFont(this, R.font.plus_jakarta_sans_regular)
         }.getOrNull()
 
-        val textCol = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        // Opensky 2-layer mountain-ridge voice waveform
+        val waveView = PangoliIslandWaveView(this, accentInt).apply {
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                (26 * density).toInt(),
+                1f
+            ).apply {
+                marginEnd = (8 * density).toInt()
+            }
+        }
+
+        val label = TextView(this).apply {
+            text = "Ask Pangoli..."
+            setTextColor(Color.parseColor("#E6FFFFFF"))
+            textSize = if (compact) 13f else 14f
+            typeface = fontBold
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 1f
             ).apply {
-                marginStart = (12 * density).toInt()
-                marginEnd = (10 * density).toInt()
+                marginEnd = (8 * density).toInt()
             }
             setOnClickListener {
                 retryCount = 0
@@ -243,47 +275,101 @@ class DynamicIslandService : Service() {
             }
         }
 
-        val label = TextView(this).apply {
-            text = "Listening..."
-            setTextColor(Color.WHITE)
-            textSize = if (compact) 13f else 14f
-            typeface = fontBold
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
+        val spinner = ProgressBar(this).apply {
+            visibility = View.GONE
+            isIndeterminate = true
+            indeterminateTintList = android.content.res.ColorStateList.valueOf(accentInt)
+            val sz = (20 * density).toInt()
+            layoutParams = LinearLayout.LayoutParams(sz, sz).apply {
+                marginEnd = (8 * density).toInt()
+            }
         }
-        val subLabel = TextView(this).apply {
-            text = "Pangoli Island"
-            setTextColor(Color.parseColor("#B8B8B0"))
-            textSize = 11f
-            typeface = fontReg
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-        }
-        textCol.addView(label)
-        textCol.addView(subLabel)
 
         val closeBtn = TextView(this).apply {
             text = "×"
             setTextColor(Color.parseColor("#E6FFFFFF"))
-            textSize = 18f
+            textSize = 16f
             gravity = Gravity.CENTER
+            visibility = View.GONE
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#26FFFFFF"))
+                setColor(Color.parseColor("#24FFFFFF"))
             }
-            val size = (30 * density).toInt()
-            layoutParams = LinearLayout.LayoutParams(size, size)
-            setOnClickListener { stopSelf() }
+            val sz = (28 * density).toInt()
+            layoutParams = LinearLayout.LayoutParams(sz, sz).apply {
+                marginEnd = (6 * density).toInt()
+            }
+            setOnClickListener {
+                if (currentMode == "reply") {
+                    setIslandMode("idle", "Ask Pangoli...")
+                } else {
+                    stopSelf()
+                }
+            }
         }
 
-        container.addView(waveRow)
-        container.addView(textCol)
-        container.addView(closeBtn)
+        // Right primary round button: mathematically centered Accent Mic <-> White Stop square (zero font clipping)
+        val actionBtn = View(this).apply {
+            background = buildActionButtonDrawable(isStop = false, accentColor = accentInt)
+            val sz = (30 * density).toInt()
+            layoutParams = LinearLayout.LayoutParams(sz, sz)
+            setOnClickListener {
+                if (currentMode == "listening" || currentMode == "working") {
+                    execJob?.cancel()
+                    speechRecognizer?.cancel()
+                    stopSelf()
+                } else {
+                    retryCount = 0
+                    startVoiceMemoListening()
+                }
+            }
+        }
+
+        topRow.addView(iconView)
+        topRow.addView(waveView)
+        topRow.addView(label)
+        topRow.addView(spinner)
+        topRow.addView(closeBtn)
+        topRow.addView(actionBtn)
+
+        val divider = View(this).apply {
+            visibility = View.GONE
+            setBackgroundColor(Color.parseColor("#1FFFFFFF"))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (1 * density).toInt().coerceAtLeast(1)
+            ).apply {
+                topMargin = (7 * density).toInt()
+                bottomMargin = (6 * density).toInt()
+            }
+        }
+
+        val replyText = TextView(this).apply {
+            text = ""
+            setTextColor(Color.parseColor("#F5F5F2"))
+            textSize = 13.5f
+            typeface = fontReg
+            setLineSpacing(2f * density, 1.15f)
+            setPadding((6 * density).toInt(), 0, (6 * density).toInt(), (4 * density).toInt())
+        }
+
+        val replyScroll = ScrollView(this).apply {
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            addView(replyText)
+        }
+
+        container.addView(topRow)
+        container.addView(divider)
+        container.addView(replyScroll)
 
         val screenWidthPx = resources.displayMetrics.widthPixels
-        val targetWidth = if (compact) (screenWidthPx * 0.72f).toInt() else (screenWidthPx * 0.90f).toInt()
+        val targetWidth = if (compact) (screenWidthPx * 0.78f).toInt() else (screenWidthPx * 0.90f).toInt()
         val params = WindowManager.LayoutParams(
-            targetWidth.coerceAtMost((365 * density).toInt()),
+            targetWidth.coerceAtMost((368 * density).toInt()),
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
@@ -296,41 +382,122 @@ class DynamicIslandService : Service() {
         windowManager?.addView(container, params)
         islandView = container
         islandLabel = label
-        islandSubLabel = subLabel
+        islandWave = waveView
+        islandSpinner = spinner
+        islandCloseBtn = closeBtn
+        islandActionBtn = actionBtn
+        islandReplyDivider = divider
+        islandReplyScroll = replyScroll
+        islandReplyText = replyText
         cursorOverlay.showIdle()
-        animateWaveform(-5f) // Start flat idle dots until voice is detected
+        setIslandMode("idle", "Ask Pangoli...")
 
-        // iOS spring expand entrance
         container.animate()
             .scaleX(1f)
             .scaleY(1f)
             .alpha(1f)
-            .setDuration(380L)
-            .setInterpolator(OvershootInterpolator(1.25f))
+            .setDuration(320L)
+            .setInterpolator(OvershootInterpolator(1.18f))
             .start()
     }
 
+    private fun buildActionButtonDrawable(isStop: Boolean, accentColor: Int): LayerDrawable {
+        val density = resources.displayMetrics.density
+        val bg = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(if (isStop) Color.WHITE else accentColor)
+        }
+        val inner = if (isStop) {
+            // Crisp dark rounded square centered inside the 30dp white circle
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 2.5f * density
+                setColor(Color.parseColor("#111110"))
+            }
+        } else {
+            // Crisp dark capsule/dot mic icon centered inside the 30dp accent circle
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#111110"))
+            }
+        }
+        val inset = if (isStop) (9.5f * density).toInt() else (10f * density).toInt()
+        return LayerDrawable(arrayOf(bg, inner)).apply {
+            setLayerInset(1, inset, inset, inset, inset)
+        }
+    }
+
+    private fun setIslandMode(mode: String, title: String, reply: String? = null) {
+        currentMode = mode
+        when (mode) {
+            "listening" -> {
+                islandWave?.visibility = View.VISIBLE
+                islandWave?.setListening(true)
+                islandLabel?.visibility = View.GONE
+                islandSpinner?.visibility = View.GONE
+                islandCloseBtn?.visibility = View.GONE
+                islandReplyDivider?.visibility = View.GONE
+                islandReplyScroll?.visibility = View.GONE
+                islandActionBtn?.background = buildActionButtonDrawable(isStop = true, accentColor = currentAccentInt)
+            }
+            "working" -> {
+                islandWave?.setListening(false)
+                islandWave?.visibility = View.GONE
+                islandLabel?.visibility = View.VISIBLE
+                islandLabel?.text = title
+                islandSpinner?.visibility = View.VISIBLE
+                islandCloseBtn?.visibility = View.GONE
+                islandReplyDivider?.visibility = View.GONE
+                islandReplyScroll?.visibility = View.GONE
+                islandActionBtn?.background = buildActionButtonDrawable(isStop = true, accentColor = currentAccentInt)
+            }
+            "reply" -> {
+                islandWave?.setListening(false)
+                islandWave?.visibility = View.GONE
+                islandLabel?.visibility = View.VISIBLE
+                islandLabel?.text = "Ask a follow-up..."
+                islandSpinner?.visibility = View.GONE
+                islandCloseBtn?.visibility = View.VISIBLE
+                islandReplyDivider?.visibility = View.VISIBLE
+                islandReplyScroll?.visibility = View.VISIBLE
+                islandReplyText?.text = reply ?: title
+                islandActionBtn?.background = buildActionButtonDrawable(isStop = false, accentColor = currentAccentInt)
+            }
+            else -> {
+                islandWave?.setListening(false)
+                islandWave?.visibility = View.GONE
+                islandLabel?.visibility = View.VISIBLE
+                islandLabel?.text = title.ifBlank { "Ask Pangoli..." }
+                islandSpinner?.visibility = View.GONE
+                islandCloseBtn?.visibility = View.VISIBLE
+                islandReplyDivider?.visibility = View.GONE
+                islandReplyScroll?.visibility = View.GONE
+                islandActionBtn?.background = buildActionButtonDrawable(isStop = false, accentColor = currentAccentInt)
+            }
+        }
+        PangoliStateBus.setStatus(reply ?: title)
+    }
+
     private fun updateIslandText(text: String, sub: String? = null) {
-        islandLabel?.text = text
-        if (sub != null) islandSubLabel?.text = sub
-        PangoliStateBus.setStatus(text)
+        val low = text.lowercase()
+        val sLow = sub?.lowercase().orEmpty()
+        when {
+            low.startsWith("listening") || low.startsWith("still listening") || low.startsWith("hey, i'm listening") ->
+                setIslandMode("listening", text)
+            low.endsWith("...") || sLow.startsWith("step ") || low.startsWith("opening ") ||
+                low.startsWith("checking ") || low.startsWith("searching ") || low.startsWith("thinking") ->
+                setIslandMode("working", text)
+            low in listOf("ask pangoli...", "standby", "tap island to talk") ->
+                setIslandMode("idle", text)
+            else ->
+                setIslandMode("reply", "Ask a follow-up...", reply = text)
+        }
     }
 
     private fun animateWaveform(rmsDb: Float) {
-        val density = resources.displayMetrics.density
-        // Only move waveform bars when real voice energy exceeds ambient noise floor
         val isTalking = rmsDb > 2.2f
-        val norm = if (isTalking) ((rmsDb - 1.5f) / 9.5f).coerceIn(0.25f, 1.0f) else 0f
-        val pattern = listOf(0.55f, 1.0f, 0.72f, 0.92f, 0.48f)
-        waveBars.forEachIndexed { index, bar ->
-            val h = if (isTalking) {
-                ((5f + 20f * norm * pattern[index % pattern.size]) * density).toInt()
-            } else {
-                (4.5f * density).toInt() // Flat idle dot when silent
-            }
-            bar.layoutParams = (bar.layoutParams as LinearLayout.LayoutParams).apply { height = h }
-            bar.requestLayout()
-        }
+        val norm = if (isTalking) ((rmsDb - 1.5f) / 9.5f).coerceIn(0.08f, 1.0f) else 0f
+        islandWave?.setLevel(norm)
     }
 
     private fun startVoiceMemoListening() {
@@ -381,10 +548,14 @@ class DynamicIslandService : Service() {
 
                 override fun onResults(results: Bundle?) {
                     retryCount = 0
-                    val raw = results
-                        ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                        ?.firstOrNull()
-                        .orEmpty()
+        val candidates = results
+            ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            .orEmpty()
+            .filter { it.isNotBlank() }
+        val raw = candidates.firstOrNull { c ->
+            val l = c.lowercase()
+            listOf("instagram", "insta", "roblox", "chrome", "youtube", "whatsapp", "search", "play", "open", "latest", "copy", "link").any { l.contains(it) }
+        } ?: candidates.firstOrNull().orEmpty()
                     val corrected = CommandAutoCorrect.normalize(raw)
                     if (corrected.isNotBlank()) {
                         val lower = corrected.lowercase()
@@ -538,9 +709,11 @@ class DynamicIslandService : Service() {
         val recognizerIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1900L)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1600L)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1200L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2300L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1900L)
         }
         speechRecognizer?.startListening(recognizerIntent)
     }
@@ -613,11 +786,31 @@ class DynamicIslandService : Service() {
                 }
 
                 val ok = when (action.action) {
+                    "reply" -> {
+                        val reply = action.say.ifBlank { "Done" }
+                        setIslandMode("reply", "Ask a follow-up...", reply = reply)
+                        voiceEngine.speak(reply) {
+                            if (prefs.conversationalMode) {
+                                scope.launch {
+                                    retryCount = 0
+                                    startVoiceMemoListening()
+                                }
+                            }
+                        }
+                        break
+                    }
                     "open_app" -> {
+                        val beforeFp = a11y.screenFingerprint()
                         val launched = a11y.openApp(action.target)
-                        delay(1800)
+                        if (launched) {
+                            repeat(6) {
+                                delay(220)
+                                if (a11y.screenFingerprint() != beforeFp) return@repeat
+                            }
+                        }
                         launched
                     }
+                    "tap_ref" -> a11y.tapByRef(action.ref)
                     "tap_text" -> a11y.tapByText(action.target)
                     "tap_editable" -> a11y.tapEditable()
                     "tap_xy" -> a11y.tapAt(action.x, action.y)
@@ -626,14 +819,16 @@ class DynamicIslandService : Service() {
                     "scroll" -> a11y.scroll(action.target)
                     "back" -> a11y.pressBack()
                     "home" -> a11y.pressHome()
+                    "recents" -> a11y.openRecents()
+                    "notifications" -> a11y.openNotifications()
                     "wait" -> {
-                        delay(1200)
+                        delay(700)
                         true
                     }
                     else -> false
                 }
-                history.add("Step $step: ${action.action}(${action.target.ifBlank { action.text }}) -> $ok")
-                delay(1000)
+                history.add("Step $step: ${action.action}(${action.ref.ifBlank { action.target.ifBlank { action.text } }}) -> $ok")
+                delay(420)
             }
         }
     }

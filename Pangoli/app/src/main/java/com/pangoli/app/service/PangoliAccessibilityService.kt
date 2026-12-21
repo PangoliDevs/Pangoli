@@ -40,13 +40,32 @@ class PangoliAccessibilityService : AccessibilityService() {
         onCursorTarget?.invoke(x, y, isClick)
     }
 
-    fun captureScreenSummary(maxItems: Int = 55): String {
+    private val refCache = mutableMapOf<String, Pair<Rect, AccessibilityNodeInfo>>()
+    private val secretLabelRegex = Regex(
+        "\\b(?:sk-|gh[pousr]_|xox[baprs]-|bearer\\b|otp\\b|password|passcode|secret|api[ _-]?key|verification code)\\b",
+        RegexOption.IGNORE_CASE
+    )
+
+    private fun cleanControlName(raw: String): String {
+        val cleaned = raw.replace(Regex("\\s+"), " ").trim()
+        if (cleaned.isEmpty() || cleaned.length > 96) return ""
+        if (secretLabelRegex.containsMatchIn(cleaned)) return ""
+        return cleaned
+    }
+
+    /**
+     * Opensky-style ref-indexed control map: compact [role, label, cx, cy, ref] rows
+     * with cached bounds & node references so tapByRef runs immediately without a second walk.
+     */
+    fun captureScreenSummary(maxItems: Int = 48): String {
+        refCache.clear()
         val root = rootInActiveWindow ?: return "No active window"
         val lines = mutableListOf<String>()
         val rect = Rect()
 
         fun traverse(node: AccessibilityNodeInfo?) {
             if (node == null || lines.size >= maxItems) return
+            if (node.isPassword || !node.isVisibleToUser) return
             val text = node.text?.toString()?.trim().orEmpty()
             val desc = node.contentDescription?.toString()?.trim().orEmpty()
             val hint = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -54,7 +73,7 @@ class PangoliAccessibilityService : AccessibilityService() {
             } else ""
             val resId = node.viewIdResourceName?.substringAfterLast('/')?.trim().orEmpty()
 
-            val label = when {
+            val rawLabel = when {
                 text.isNotEmpty() -> text
                 desc.isNotEmpty() -> desc
                 hint.isNotEmpty() -> "hint:$hint"
@@ -63,17 +82,22 @@ class PangoliAccessibilityService : AccessibilityService() {
                 node.isClickable && resId.isNotEmpty() -> "btn:$resId"
                 else -> ""
             }
+            val label = cleanControlName(rawLabel)
 
             if (label.isNotEmpty() && (node.isClickable || node.isEditable || node.isScrollable || text.isNotEmpty() || desc.isNotEmpty())) {
                 node.getBoundsInScreen(rect)
-                if (rect.width() > 0 && rect.height() > 0) {
-                    val flags = buildList {
-                        if (node.isClickable) add("click")
-                        if (node.isEditable) add("edit")
-                        if (node.isScrollable) add("scroll")
-                        if (node.isFocused) add("focused")
-                    }.joinToString(",")
-                    lines.add("[$flags] \"$label\" (${rect.centerX()},${rect.centerY()})")
+                if (rect.width() > 4 && rect.height() > 4) {
+                    val role = when {
+                        node.isEditable -> "edit"
+                        node.isCheckable -> "check"
+                        node.isScrollable -> "scroll"
+                        node.isClickable -> "click"
+                        else -> "text"
+                    }
+                    val ref = "c${(lines.size + 1).toString().padStart(2, '0')}"
+                    refCache[ref] = Rect(rect) to node
+                    val focusedTag = if (node.isFocused) ",focused" else ""
+                    lines.add("[$role$focusedTag] \"$label\" (${rect.centerX()},${rect.centerY()}) ref=$ref")
                 }
             }
             for (i in 0 until node.childCount) {
@@ -85,19 +109,66 @@ class PangoliAccessibilityService : AccessibilityService() {
         return if (lines.isEmpty()) "Empty screen" else lines.joinToString("\n")
     }
 
+    fun tapByRef(ref: String): Boolean {
+        val entry = refCache[ref] ?: return false
+        val (rect, node) = entry
+        if (rect.width() > 0 && rect.height() > 0) {
+            moveCursorTo(rect.centerX(), rect.centerY(), true)
+        }
+        var clickable: AccessibilityNodeInfo? = node
+        while (clickable != null && !clickable.isClickable) {
+            clickable = clickable.parent
+        }
+        if (clickable != null && runCatching { clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK) }.getOrDefault(false)) {
+            return true
+        }
+        return tapAt(rect.centerX(), rect.centerY())
+    }
+
+    fun screenFingerprint(): Int {
+        val root = rootInActiveWindow ?: return 0
+        var hash = 17
+        var seen = 0
+        fun walk(n: AccessibilityNodeInfo?) {
+            if (n == null || seen > 35) return
+            seen++
+            hash = 31 * hash + (n.text?.hashCode() ?: 0)
+            hash = 31 * hash + (n.contentDescription?.hashCode() ?: 0)
+            for (i in 0 until n.childCount) walk(n.getChild(i))
+        }
+        walk(root)
+        return hash
+    }
+
+    fun openRecents(): Boolean = performGlobalAction(GLOBAL_ACTION_RECENTS)
+    fun openNotifications(): Boolean = performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+    fun openQuickSettings(): Boolean = performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
+
     fun openApp(query: String): Boolean {
         val pm = packageManager
         val cleanQuery = query.lowercase().trim()
 
         val knownPackages = mapOf(
             "instagram" to "com.instagram.android",
+            "insta" to "com.instagram.android",
+            "roblox" to "com.roblox.client",
             "whatsapp" to "com.whatsapp",
             "youtube" to "com.google.android.youtube",
             "chrome" to "com.android.chrome",
+            "google chrome" to "com.android.chrome",
+            "edge" to "com.microsoft.emmx",
             "settings" to "com.android.settings",
             "camera" to "com.android.camera",
             "messages" to "com.google.android.apps.messaging",
             "tiktok" to "com.zhiliaoapp.musically",
+            "telegram" to "org.telegram.messenger",
+            "spotify" to "com.spotify.music",
+            "gmail" to "com.google.android.gm",
+            "maps" to "com.google.android.apps.maps",
+            "files" to "com.google.android.apps.nbu.files",
+            "calculator" to "com.google.android.calculator",
+            "clock" to "com.google.android.deskclock",
+            "calendar" to "com.google.android.calendar",
             "x" to "com.twitter.android",
             "twitter" to "com.twitter.android",
             "facebook" to "com.facebook.katana"
