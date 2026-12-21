@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pangoli — Select Your Favorite Model</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070d1e;
+      --surface: rgba(16, 32, 68, 0.74);
+      --border: rgba(255, 255, 255, 0.13);
+      --ink: #f8faff;
+      --ink-2: #b9c8e8;
+      --accent: #ffd400;
+      --accent-ink: #09132b;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #163063 0%, var(--bg) 52%, #050914 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 18px 72px; }
+    .hero {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 34px 20px 28px;
+      background: linear-gradient(180deg, rgba(22,48,99,0.52), rgba(9,19,43,0.72));
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.42);
+    }
+    .pill {
+      display: inline-block; margin-bottom: 12px; padding: 5px 14px; border-radius: 999px;
+      background: rgba(255,212,0,0.14); border: 1px solid rgba(255,212,0,0.38);
+      color: var(--accent); font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em;
+    }
+    h1 { font-size: clamp(26px, 4vw, 38px); margin: 0 0 8px; letter-spacing: -0.025em; }
+    .lead { color: var(--ink-2); font-size: 14.5px; max-width: 640px; margin: 0 auto 18px; line-height: 1.5; }
+    .status-bar {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--ink-2);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--ok); }
+    .search-row {
+      margin: 22px 0 14px; display: flex; gap: 10px; flex-wrap: wrap;
+    }
+    .search {
+      flex: 1; min-width: 220px; padding: 13px 16px; border-radius: 14px;
+      border: 1px solid var(--border); background: rgba(9,19,43,0.85); color: var(--ink);
+      font-family: inherit; font-size: 14px; outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .tabs {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin: 0 0 22px; padding: 6px; border-radius: 18px;
+      background: rgba(9, 19, 43, 0.72); border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 10px 18px; border-radius: 12px; border: 0; cursor: pointer;
+      background: transparent; color: var(--ink-2); font-family: inherit;
+      font-size: 13.5px; font-weight: 700; transition: all 0.16s ease;
+    }
+    .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card.connected { border-color: rgba(34, 197, 94, 0.55); }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      white-space: nowrap; background: rgba(255,212,0,0.14); color: var(--accent);
+      border: 1px solid rgba(255,212,0,0.3);
+    }
+    .badge.ok { background: rgba(34,197,94,0.16); color: #4ade80; border-color: rgba(34,197,94,0.4); }
+    .badge.local { background: rgba(96,165,250,0.16); color: #93c5fd; border-color: rgba(96,165,250,0.4); }
+    .url-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(4, 8, 20, 0.85); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 8px 10px; font-size: 11.5px; color: #dce8ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+    .copy-ico {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 7px; border: 0;
+      background: rgba(255,255,255,0.08); color: var(--ink-2); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .copy-ico:hover { background: rgba(255,255,255,0.18); color: #fff; }
+    .copy-ico.copied { background: var(--ok); color: #05140b; }
+    .models { display: flex; flex-wrap: wrap; gap: 6px; }
+    .model-btn {
+      padding: 6px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
+      color: var(--ink); cursor: pointer; transition: all 0.14s ease; font-family: inherit;
+      text-align: left; word-break: break-all;
+    }
+    .model-btn:hover { background: rgba(255,212,0,0.18); border-color: var(--accent); color: #fff; }
+    .model-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; font-size: 12px; }
+
+    /* Key / OAuth Modal */
+    .modal-back {
+      position: fixed; inset: 0; background: rgba(2, 6, 18, 0.78);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center;
+      padding: 18px; z-index: 999;
+    }
+    .modal-back.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; background: #0c1938;
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 24px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.6);
+    }
+    .modal h2 { margin: 0 0 6px; font-size: 20px; }
+    .modal p { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+    .input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: #070f24; color: var(--ink); font-family: inherit; font-size: 14px;
+      margin-bottom: 12px; outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; padding: 12px 18px; border-radius: 12px; border: 0; cursor: pointer;
+      background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px;
+      font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-ghost {
+      width: 100%; padding: 11px 16px; border-radius: 12px; margin-top: 8px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--ink);
+      font-weight: 600; font-size: 13.5px; cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      padding: 12px 20px; border-radius: 999px; background: #102044;
+      border: 1px solid var(--accent); color: #fff; font-weight: 700; font-size: 13.5px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45); display: none; z-index: 1100;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="pill">LOCAL MODEL HUB &bull; CONNECTED TO PANGOLI</div>
+      <h1>Select Your Favorite Model</h1>
+      <p class="lead">
+        Browse every provider, its base URL, and all supported models — plus 28+ free API-key platforms. Select any model to check your saved key and jump straight back into Pangoli.
+      </p>
+      <div class="status-bar"><span class="dot"></span><span id="connSummary">Connecting to Pangoli...</span></div>
+    </header>
+
+    <div class="search-row">
+      <input id="searchInput" class="search" placeholder="Search providers, models (e.g. gemini, claude, llama, deepseek, free)..." oninput="renderAll()" />
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('providers', this)">All Providers (36+)</button>
+      <button class="tab-btn" onclick="switchTab('freetools', this)">Free API Key Tools (28+)</button>
+    </div>
+
+    <div id="tab-providers" class="tab-panel active">
+      <div id="providersGrid" class="grid"></div>
+    </div>
+
+    <div id="tab-freetools" class="tab-panel">
+      <div id="freeToolsGrid" class="grid"></div>
+    </div>
+  </div>
+
+  <!-- API Key / OAuth Modal -->
+  <div id="keyModal" class="modal-back">
+    <div class="modal">
+      <h2 id="mTitle">Connect Provider</h2>
+      <p id="mDesc">Enter your API key or sign in via the provider's page to connect this model directly to Pangoli.</p>
+      <input id="mApiKey" class="input" type="password" placeholder="Paste API key..." />
+      <button class="btn" onclick="submitKeyAndSelect()">Connect Key &amp; Open Pangoli</button>
+      <a id="mOAuthLink" class="btn-ghost" href="#" target="_blank" rel="noopener">Sign in / Get API Key (OAuth)</a>
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const COPY_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+
+    const PROVIDERS = [
+      { id: "gemini", name: "Google Gemini", tier: "Free Tier", oauth: "https://aistudio.google.com/apikey", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", models: ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-2.0-flash-thinking-exp", "gemini-1.5-pro", "gemini-1.5-flash", "gemini-1.5-flash-8b"] },
+      { id: "anthropic", name: "Anthropic Claude", tier: "API / OAuth", oauth: "https://console.anthropic.com/settings/keys", baseUrl: "https://api.anthropic.com/v1", models: ["claude-sonnet-4-20250514", "claude-3-7-sonnet-latest", "claude-3-5-sonnet-latest", "claude-3-5-haiku-latest", "claude-3-opus-latest", "claude-3-haiku-20240307"] },
+      { id: "openai", name: "OpenAI", tier: "OAuth / Key", oauth: "https://platform.openai.com/api-keys", baseUrl: "https://api.openai.com/v1", models: ["gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano", "gpt-4o", "gpt-4o-mini", "o3-mini", "o1", "o1-mini"] },
+      { id: "groq", name: "Groq", tier: "Free Tier", oauth: "https://console.groq.com/keys", baseUrl: "https://api.groq.com/openai/v1", models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct", "gemma2-9b-it", "deepseek-r1-distill-llama-70b", "qwen-qwq-32b", "mixtral-8x7b-32768"] },
+      { id: "openrouter", name: "OpenRouter", tier: "Free :free", oauth: "https://openrouter.ai/keys", baseUrl: "https://openrouter.ai/api/v1", models: ["google/gemini-2.0-flash-exp:free", "meta-llama/llama-3.3-70b-instruct:free", "deepseek/deepseek-chat-v3-0324:free", "deepseek/deepseek-r1:free", "qwen/qwen-2.5-72b-instruct:free", "qwen/qwen2.5-vl-72b-instruct:free", "mistralai/mistral-small-3.1-24b-instruct:free", "google/gemma-3-27b-it:free", "openrouter/auto"] },
+      { id: "together", name: "Together AI", tier: "Free Models", oauth: "https://api.together.ai/settings/api-keys", baseUrl: "https://api.together.xyz/v1", models: ["meta-llama/Llama-3.3-70B-Instruct-Turbo-Free", "deepseek-ai/DeepSeek-R1-Distill-Llama-70B-free", "meta-llama/Llama-3.2-3B-Instruct-Turbo", "Qwen/Qwen2.5-72B-Instruct-Turbo", "deepseek-ai/DeepSeek-V3"] },
+      { id: "mistral", name: "Mistral AI", tier: "Free Tier", oauth: "https://console.mistral.ai/api-keys", baseUrl: "https://api.mistral.ai/v1", models: ["mistral-small-latest", "mistral-large-latest", "open-mistral-nemo", "codestral-latest", "pixtral-12b-2409", "ministral-8b-latest"] },
+      { id: "cerebras", name: "Cerebras", tier: "Free Tier", oauth: "https://cloud.cerebras.ai/", baseUrl: "https://api.cerebras.ai/v1", models: ["llama3.3-70b", "llama3.1-8b", "qwen-3-32b"] },
+      { id: "sambanova", name: "SambaNova Cloud", tier: "Free Tier", oauth: "https://cloud.sambanova.ai/apis", baseUrl: "https://api.sambanova.ai/v1", models: ["Meta-Llama-3.3-70B-Instruct", "DeepSeek-R1", "DeepSeek-R1-Distill-Llama-70B", "Qwen2.5-72B-Instruct"] },
+      { id: "github", name: "GitHub Models", tier: "Free OAuth", oauth: "https://github.com/marketplace/models", baseUrl: "https://models.inference.ai.azure.com", models: ["gpt-4o", "gpt-4o-mini", "o3-mini", "Meta-Llama-3.1-405B-Instruct", "Meta-Llama-3.1-70B-Instruct", "Mistral-small", "DeepSeek-R1", "Phi-4"] },
+      { id: "huggingface", name: "Hugging Face Router", tier: "Free OAuth", oauth: "https://huggingface.co/settings/tokens", baseUrl: "https://router.huggingface.co/v1", models: ["meta-llama/Llama-3.2-3B-Instruct", "Qwen/Qwen2.5-72B-Instruct", "deepseek-ai/DeepSeek-R1", "mistralai/Mistral-7B-Instruct-v0.3"] },
+      { id: "cohere", name: "Cohere", tier: "Free Trial", oauth: "https://dashboard.cohere.com/api-keys", baseUrl: "https://api.cohere.com/compatibility/v1", models: ["command-a-03-2025", "command-r-plus", "command-r", "command-r7b-12-2024"] },
+      { id: "cloudflare", name: "Cloudflare Workers AI", tier: "Free Tier", oauth: "https://dash.cloudflare.com/", baseUrl: "https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1", models: ["@cf/meta/llama-3.1-8b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/qwen/qwen1.5-14b-chat-awq", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b"] },
+      { id: "fireworks", name: "Fireworks AI", tier: "Free Credit", oauth: "https://fireworks.ai/account/api-keys", baseUrl: "https://api.fireworks.ai/inference/v1", models: ["accounts/fireworks/models/llama-v3p3-70b-instruct", "accounts/fireworks/models/deepseek-r1", "accounts/fireworks/models/qwen2p5-72b-instruct"] },
+      { id: "deepinfra", name: "DeepInfra", tier: "Free Tier", oauth: "https://deepinfra.com/dash/api_keys", baseUrl: "https://api.deepinfra.com/v1/openai", models: ["meta-llama/Llama-3.3-70B-Instruct", "Qwen/Qwen2.5-72B-Instruct", "deepseek-ai/DeepSeek-V3"] },
+      { id: "siliconflow", name: "SiliconFlow", tier: "Free Tier", oauth: "https://cloud.siliconflow.cn/account/ak", baseUrl: "https://api.siliconflow.cn/v1", models: ["Qwen/Qwen2.5-7B-Instruct", "deepseek-ai/DeepSeek-V3", "deepseek-ai/DeepSeek-R1"] },
+      { id: "nvidia", name: "NVIDIA NIM", tier: "Free Credits", oauth: "https://build.nvidia.com/", baseUrl: "https://integrate.api.nvidia.com/v1", models: ["meta/llama-3.3-70b-instruct", "nvidia/llama-3.1-nemotron-70b-instruct", "mistralai/mistral-7b-instruct-v0.3", "deepseek-ai/deepseek-r1"] },
+      { id: "novita", name: "Novita AI", tier: "Free Credit", oauth: "https://novita.ai/settings/key-management", baseUrl: "https://api.novita.ai/v3/openai", models: ["meta-llama/llama-3.3-70b-instruct", "deepseek/deepseek-r1"] },
+      { id: "chutes", name: "Chutes AI", tier: "Free Tier", oauth: "https://chutes.ai/", baseUrl: "https://llm.chutes.ai/v1", models: ["deepseek-ai/DeepSeek-V3-0324", "deepseek-ai/DeepSeek-R1"] },
+      { id: "hyperbolic", name: "Hyperbolic", tier: "Free Credit", oauth: "https://app.hyperbolic.xyz/settings", baseUrl: "https://api.hyperbolic.xyz/v1", models: ["meta-llama/Llama-3.3-70B-Instruct", "Qwen/Qwen2.5-72B-Instruct"] },
+      { id: "glhf", name: "GLHF.chat", tier: "Free Models", oauth: "https://glhf.chat/users/settings/api", baseUrl: "https://glhf.chat/api/openai/v1", models: ["hf:meta-llama/Llama-3.3-70B-Instruct", "hf:Qwen/Qwen2.5-72B-Instruct"] },
+      { id: "nebius", name: "Nebius AI Studio", tier: "Free Credit", oauth: "https://studio.nebius.ai/settings/api-keys", baseUrl: "https://api.studio.nebius.ai/v1", models: ["meta-llama/Llama-3.3-70B-Instruct", "deepseek-ai/DeepSeek-R1"] },
+      { id: "scaleway", name: "Scaleway GenAI", tier: "Free Tier", oauth: "https://console.scaleway.com/", baseUrl: "https://api.scaleway.ai/v1", models: ["llama-3.1-70b-instruct", "mistral-nemo-instruct-2407"] },
+      { id: "ovh", name: "OVHcloud AI", tier: "Free Tier", oauth: "https://endpoints.ai.cloud.ovh.net/", baseUrl: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", models: ["Meta-Llama-3_3-70B-Instruct", "Mistral-7B-Instruct-v0.3"] },
+      { id: "kluster", name: "Kluster AI", tier: "Free Credit", oauth: "https://platform.kluster.ai/", baseUrl: "https://api.kluster.ai/v1", models: ["klusterai/Meta-Llama-3.3-70B-Instruct-Turbo"] },
+      { id: "featherless", name: "Featherless AI", tier: "API Key", oauth: "https://featherless.ai/account/api-keys", baseUrl: "https://api.featherless.ai/v1", models: ["meta-llama/Meta-Llama-3.1-8B-Instruct", "Qwen/Qwen2.5-32B-Instruct"] },
+      { id: "deepseek", name: "DeepSeek", tier: "API Key", oauth: "https://platform.deepseek.com/api_keys", baseUrl: "https://api.deepseek.com/v1", models: ["deepseek-chat", "deepseek-reasoner"] },
+      { id: "xai", name: "xAI Grok", tier: "API Key", oauth: "https://console.x.ai/", baseUrl: "https://api.x.ai/v1", models: ["grok-3", "grok-3-mini", "grok-2-latest"] },
+      { id: "perplexity", name: "Perplexity", tier: "API Key", oauth: "https://www.perplexity.ai/settings/api", baseUrl: "https://api.perplexity.ai", models: ["sonar", "sonar-pro", "sonar-reasoning"] },
+      { id: "ai21", name: "AI21 Labs", tier: "Free Trial", oauth: "https://studio.ai21.com/account/api-key", baseUrl: "https://api.ai21.com/studio/v1", models: ["jamba-large", "jamba-mini"] },
+      { id: "baseten", name: "Baseten", tier: "Free Credit", oauth: "https://app.baseten.co/", baseUrl: "https://inference.baseten.co/v1", models: ["deepseek-ai/DeepSeek-V3-0324"] },
+      { id: "ollama", name: "Ollama", tier: "Local Free", oauth: "https://ollama.com/download", baseUrl: "http://127.0.0.1:11434/v1", local: true, models: ["llama3.2", "llama3.1:8b", "qwen2.5:7b", "mistral", "gemma3", "deepseek-r1:8b"] },
+      { id: "lmstudio", name: "LM Studio", tier: "Local Free", oauth: "https://lmstudio.ai/", baseUrl: "http://127.0.0.1:1234/v1", local: true, models: ["local-model"] },
+      { id: "jan", name: "Jan AI", tier: "Local Free", oauth: "https://jan.ai/", baseUrl: "http://127.0.0.1:1337/v1", local: true, models: ["llama3.2", "mistral"] },
+      { id: "koboldcpp", name: "KoboldCpp", tier: "Local Free", oauth: "https://github.com/LostRuins/koboldcpp", baseUrl: "http://127.0.0.1:5001/v1", local: true, models: ["default"] },
+      { id: "vllm", name: "vLLM", tier: "Local Free", oauth: "https://docs.vllm.ai/", baseUrl: "http://127.0.0.1:8000/v1", local: true, models: ["default"] },
+    ];
+
+    const FREE_TOOLS = [
+      ["Google AI Studio", "Free Gemini API keys", "https://aistudio.google.com/apikey"],
+      ["Groq Cloud", "Ultra-fast free Llama/Gemma keys", "https://console.groq.com/keys"],
+      ["OpenRouter Free", "Multiple :free models under one key", "https://openrouter.ai/keys"],
+      ["Cerebras Cloud", "Free high-speed Llama inference", "https://cloud.cerebras.ai/"],
+      ["SambaNova Cloud", "Free Llama & DeepSeek-R1 API", "https://cloud.sambanova.ai/apis"],
+      ["GitHub Models", "Free GPT-4o-mini & Llama with GitHub", "https://github.com/marketplace/models"],
+      ["Hugging Face Inference", "Free HF router API tokens", "https://huggingface.co/settings/tokens"],
+      ["Mistral La Plateforme", "Free Experiment tier API key", "https://console.mistral.ai/api-keys"],
+      ["Cloudflare Workers AI", "10,000 free neurons daily", "https://dash.cloudflare.com/"],
+      ["Together AI", "Free serverless models", "https://api.together.ai/settings/api-keys"],
+      ["Cohere Trial", "Free trial Command-R keys", "https://dashboard.cohere.com/api-keys"],
+      ["NVIDIA NIM", "Free developer API credits", "https://build.nvidia.com/"],
+      ["Fireworks AI", "Starter free credits", "https://fireworks.ai/account/api-keys"],
+      ["DeepInfra", "Free trial open model API", "https://deepinfra.com/dash/api_keys"],
+      ["SiliconFlow", "Free Qwen & DeepSeek tier", "https://cloud.siliconflow.cn/account/ak"],
+      ["Novita AI", "Free starter credit API", "https://novita.ai/settings/key-management"],
+      ["Chutes AI", "Free community model endpoints", "https://chutes.ai/"],
+      ["Hyperbolic", "Free trial GPU & LLM credits", "https://app.hyperbolic.xyz/settings"],
+      ["GLHF.chat", "Free open-weight HuggingFace models", "https://glhf.chat/users/settings/api"],
+      ["Nebius AI Studio", "Free starter API credits", "https://studio.nebius.ai/settings/api-keys"],
+      ["Scaleway GenAI", "Free serverless token quota", "https://console.scaleway.com/"],
+      ["OVHcloud AI Endpoints", "Free anonymous/dev endpoints", "https://endpoints.ai.cloud.ovh.net/"],
+      ["Kluster AI", "Free developer credits", "https://platform.kluster.ai/"],
+      ["AI21 Studio", "Free trial Jamba API credits", "https://studio.ai21.com/account/api-key"],
+      ["Baseten", "Free starter inference credits", "https://app.baseten.co/"],
+      ["Ollama", "100% free local LLMs offline", "https://ollama.com/download"],
+      ["LM Studio", "100% free local desktop server", "https://lmstudio.ai/"],
+      ["Jan AI", "100% free open-source local AI", "https://jan.ai/"],
+      ["KoboldCpp", "Free local llama.cpp HTTP API", "https://github.com/LostRuins/koboldcpp"],
+      ["Pollinations AI", "Free no-key open AI endpoints", "https://pollinations.ai/"],
+    ];
+
+    let appState = { providerId: "", model: "", connectedIds: [], returnUrl: "" };
+    let pendingPick = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 2600);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyText(txt, btn) {
+      navigator.clipboard.writeText(txt).then(() => {
+        btn.classList.add("copied");
+        toast("Copied to clipboard");
+        setTimeout(() => btn.classList.remove("copied"), 1100);
+      });
+    }
+
+    async function loadAppState() {
+      try {
+        const res = await fetch("/api/models");
+        if (res.ok) {
+          appState = await res.json();
+          document.getElementById("connSummary").textContent =
+            `Connected to Pangoli · Active: ${appState.providerId || "none"} (${appState.model || "select below"})`;
+        }
+      } catch {
+        document.getElementById("connSummary").textContent = "Preview mode — open from Pangoli Connect tab to link";
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const pGrid = document.getElementById("providersGrid");
+      pGrid.innerHTML = "";
+      PROVIDERS.filter(p => {
+        if (!q) return true;
+        return p.name.toLowerCase().includes(q) || p.id.includes(q) || p.tier.toLowerCase().includes(q) ||
+          p.baseUrl.toLowerCase().includes(q) || p.models.some(m => m.toLowerCase().includes(q));
+      }).forEach(p => {
+        const isConnected = p.local || (appState.connectedIds || []).includes(p.id);
+        const card = document.createElement("div");
+        card.className = "card" + (isConnected ? " connected" : "");
+        const badgeCls = p.local ? "badge local" : (isConnected ? "badge ok" : "badge");
+        const badgeTxt = p.local ? "Local Free" : (isConnected ? "Key Connected" : p.tier);
+        card.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">${p.name}</div>
+            <span class="${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="url-box">
+            <span>${p.baseUrl}</span>
+            <button class="copy-ico" title="Copy Base URL" onclick='copyText(${JSON.stringify(p.baseUrl)}, this)'>${COPY_SVG}</button>
+          </div>
+          <div class="models"></div>
+          <div class="card-foot">
+            <a href="${p.oauth}" target="_blank" rel="noopener">Get key / OAuth &rarr;</a>
+            <span style="color:var(--ink-2)">${p.models.length} models</span>
+          </div>
+        `;
+        const mWrap = card.querySelector(".models");
+        p.models.forEach(m => {
+          const btn = document.createElement("button");
+          const isActive = appState.providerId === p.id && appState.model === m;
+          btn.className = "model-btn" + (isActive ? " active" : "");
+          btn.textContent = m;
+          btn.onclick = () => selectModel(p, m);
+          mWrap.appendChild(btn);
+        });
+        pGrid.appendChild(card);
+      });
+
+      const tGrid = document.getElementById("freeToolsGrid");
+      tGrid.innerHTML = "";
+      FREE_TOOLS.filter(([name, desc]) => !q || name.toLowerCase().includes(q) || desc.toLowerCase().includes(q))
+        .forEach(([name, desc, url]) => {
+          const c = document.createElement("div");
+          c.className = "card";
+          c.innerHTML = `
+            <div class="card-head"><div class="card-title">${name}</div><span class="badge ok">Free Key</span></div>
+            <p style="margin:0;color:var(--ink-2);font-size:13.5px">${desc}</p>
+            <div class="url-box"><span>${url}</span><button class="copy-ico" onclick='copyText(${JSON.stringify(url)}, this)'>${COPY_SVG}</button></div>
+            <a class="btn-ghost" href="${url}" target="_blank" rel="noopener" style="margin-top:4px">Open ${name} &rarr;</a>
+          `;
+          tGrid.appendChild(c);
+        });
+    }
+
+    async function selectModel(provider, model) {
+      try {
+        const res = await fetch("/api/select-model", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ providerId: provider.id, baseUrl: provider.baseUrl, model, local: !!provider.local }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          toast(`Connected ${provider.name} (${model}) — returning to Pangoli`);
+          if (data.returnUrl) {
+            setTimeout(() => { window.location.href = data.returnUrl; }, 650);
+          }
+          await loadAppState();
+          return;
+        }
+        if (data.needsKey) {
+          pendingPick = { provider, model };
+          document.getElementById("mTitle").textContent = `Connect ${provider.name}`;
+          document.getElementById("mDesc").textContent = `No saved key found for ${provider.name}. Enter your API key or sign in via OAuth to use ${model}.`;
+          document.getElementById("mApiKey").value = "";
+          const oauthBtn = document.getElementById("mOAuthLink");
+          oauthBtn.href = provider.oauth;
+          document.getElementById("keyModal").classList.add("open");
+        } else {
+          toast(data.message || "Could not select model");
+        }
+      } catch {
+        toast("Local Pangoli bridge unreachable");
+      }
+    }
+
+    async function submitKeyAndSelect() {
+      if (!pendingPick) return;
+      const key = document.getElementById("mApiKey").value.trim();
+      if (!key && !pendingPick.provider.local) {
+        toast("Paste an API key first");
+        return;
+      }
+      const res = await fetch("/api/select-model", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          providerId: pendingPick.provider.id,
+          baseUrl: pendingPick.provider.baseUrl,
+          model: pendingPick.model,
+          apiKey: key,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        closeModal();
+        toast(`Saved & linked ${pendingPick.model} — opening Pangoli!`);
+        if (data.returnUrl) {
+          setTimeout(() => { window.location.href = data.returnUrl; }, 650);
+        }
+        await loadAppState();
+      } else {
+        toast(data.message || "Failed to save key");
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("keyModal").classList.remove("open");
+      pendingPick = null;
+    }
+
+    loadAppState();
+  </script>
+</body>
+</html>

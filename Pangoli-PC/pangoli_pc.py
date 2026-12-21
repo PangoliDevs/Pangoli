@@ -209,6 +209,7 @@ def load_config() -> dict:
         "baseUrl": "https://api.groq.com/openai/v1",
         "model": "llama-3.3-70b-versatile",
         "apiKey": "",
+        "providerKeys": {},
         "pcPin": str(random.randint(100000, 999999)),
         "phoneHost": "",
         "phonePin": "",
@@ -2364,8 +2365,15 @@ class PangoliApi:
         self.cfg["baseUrl"] = base_url
         self.cfg["model"] = model
         self.cfg["apiKey"] = api_key
+        if api_key:
+            pkeys = self.cfg.setdefault("providerKeys", {})
+            pkeys[provider_id] = api_key
         save_config(self.cfg)
         return True
+
+    def open_model_hub(self):
+        webbrowser.open(f"http://127.0.0.1:{PC_PORT}/models")
+        return {"ok": True}
 
     def test_ai(self):
         base = self.cfg["baseUrl"].rstrip("/")
@@ -2547,23 +2555,87 @@ def start_remote_server(api: PangoliApi):
             self._cors()
             self.end_headers()
 
+        def _send_json(self, code: int, obj: dict):
+            payload = json.dumps(obj).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self._cors()
+            self.end_headers()
+            self.wfile.write(payload)
+
         def do_GET(self):
+            is_local = self.client_address[0] in {"127.0.0.1", "::1"}
             if self.path == "/status":
-                payload = json.dumps({
+                self._send_json(200, {
                     "status": api.island_status,
                     "listening": api.island_listening,
-                }).encode()
+                })
+                return
+            if self.path.startswith("/models") and is_local:
+                base = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
+                hub = base / "models_hub.html"
+                html = hub.read_bytes() if hub.exists() else b"<h1>Model Hub missing</h1>"
                 self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(payload)))
-                self._cors()
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(html)))
                 self.end_headers()
-                self.wfile.write(payload)
+                self.wfile.write(html)
+                return
+            if self.path == "/api/models" and is_local:
+                pkeys = api.cfg.get("providerKeys") or {}
+                connected = [k for k, v in pkeys.items() if v]
+                if api.cfg.get("apiKey") and api.cfg.get("providerId") not in connected:
+                    connected.append(api.cfg.get("providerId"))
+                self._send_json(200, {
+                    "providerId": api.cfg.get("providerId", ""),
+                    "model": api.cfg.get("model", ""),
+                    "connectedIds": connected,
+                })
                 return
             self.send_response(404)
             self.end_headers()
 
         def do_POST(self):
+            is_local = self.client_address[0] in {"127.0.0.1", "::1"}
+            if self.path == "/api/select-model":
+                if not is_local:
+                    self.send_response(403)
+                    self.end_headers()
+                    return
+                try:
+                    raw_len = int(self.headers.get("Content-Length", "0"))
+                except ValueError:
+                    self._send_json(400, {"ok": False, "message": "Invalid Content-Length"})
+                    return
+                length = max(0, min(MAX_BODY_BYTES, raw_len))
+                try:
+                    body = json.loads(self.rfile.read(length).decode("utf-8", errors="ignore") or "{}")
+                except json.JSONDecodeError:
+                    self._send_json(400, {"ok": False, "message": "Invalid JSON"})
+                    return
+                pid = str(body.get("providerId", "")).strip()
+                base_url = str(body.get("baseUrl", "")).strip()
+                model = str(body.get("model", "")).strip()
+                new_key = str(body.get("apiKey", "")).strip()
+                is_local_prov = bool(body.get("local")) or pid in {"ollama", "lmstudio", "jan", "koboldcpp", "vllm"}
+                if not pid or not model or not _safe_api_url(base_url):
+                    self._send_json(400, {"ok": False, "message": "Invalid provider, model, or insecure URL"})
+                    return
+                pkeys = api.cfg.setdefault("providerKeys", {})
+                existing_key = new_key or pkeys.get(pid, "") or (api.cfg.get("apiKey", "") if api.cfg.get("providerId") == pid else "")
+                if not existing_key and not is_local_prov:
+                    self._send_json(200, {"ok": False, "needsKey": True, "providerId": pid, "model": model})
+                    return
+                api.save_ai(pid, base_url, model, existing_key)
+                if api._main_win:
+                    try:
+                        api._main_win.evaluate_js("init()")
+                    except Exception:
+                        pass
+                api.show_main()
+                self._send_json(200, {"ok": True, "hasKey": True, "returned": True})
+                return
             if self.path != "/command":
                 self.send_response(404)
                 self.end_headers()

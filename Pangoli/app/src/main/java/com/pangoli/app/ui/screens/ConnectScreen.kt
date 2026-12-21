@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -47,6 +48,7 @@ import com.pangoli.app.data.AiProviderPreset
 import com.pangoli.app.data.AiProviders
 import com.pangoli.app.data.PangoliPrefs
 import com.pangoli.app.engine.PangoliAiClient
+import com.pangoli.app.remote.PangoliModelHub
 import com.pangoli.app.ui.theme.LocalPangoliColors
 import com.pangoli.app.ui.theme.rememberResponsiveMetrics
 import kotlinx.coroutines.launch
@@ -55,6 +57,7 @@ import kotlinx.coroutines.launch
 fun ConnectScreen(prefs: PangoliPrefs) {
     val colors = LocalPangoliColors.current
     val metrics = rememberResponsiveMetrics()
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     var showProviderPage by remember { mutableStateOf(false) }
@@ -230,6 +233,24 @@ fun ConnectScreen(prefs: PangoliPrefs) {
             )
         }
 
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .clickable { PangoliModelHub.open(context) }
+                .padding(vertical = 10.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Select Your Favorite Model →",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = colors.accent
+            )
+        }
+
         Spacer(modifier = Modifier.height(110.dp))
     }
 }
@@ -256,6 +277,7 @@ private fun ProviderConfigPage(
 ) {
     val colors = LocalPangoliColors.current
     val metrics = rememberResponsiveMetrics()
+    val context = LocalContext.current
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = colors.accent,
         unfocusedBorderColor = colors.border,
@@ -490,6 +512,24 @@ private fun ProviderConfigPage(
             ) {
                 Text("Save", fontWeight = FontWeight.SemiBold)
             }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .clickable { PangoliModelHub.open(context) }
+                .padding(vertical = 10.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Select Your Favorite Model →",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = colors.accent
+            )
         }
 
         Spacer(modifier = Modifier.height(110.dp))

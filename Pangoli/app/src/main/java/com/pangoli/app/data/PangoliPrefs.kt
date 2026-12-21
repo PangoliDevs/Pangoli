@@ -207,7 +207,45 @@ class PangoliPrefs(context: Context) {
 
     var apiKey: String
         get() = prefs.getString("api_key", "") ?: ""
-        set(value) = prefs.edit().putString("api_key", value.trim()).apply()
+        set(value) {
+            val clean = value.trim()
+            prefs.edit().putString("api_key", clean).apply()
+            if (clean.isNotEmpty()) {
+                setProviderKey(selectedProviderId, clean)
+            }
+        }
+
+    fun getProviderKey(providerId: String): String {
+        val mapRaw = prefs.getString("provider_keys_json", null) ?: return if (selectedProviderId == providerId) apiKey else ""
+        return runCatching {
+            val obj = JSONObject(mapRaw)
+            obj.optString(providerId, "").ifBlank { if (selectedProviderId == providerId) apiKey else "" }
+        }.getOrDefault(if (selectedProviderId == providerId) apiKey else "")
+    }
+
+    fun setProviderKey(providerId: String, key: String) {
+        val clean = key.trim()
+        if (clean.isEmpty()) return
+        val obj = runCatching {
+            JSONObject(prefs.getString("provider_keys_json", "{}") ?: "{}")
+        }.getOrDefault(JSONObject())
+        obj.put(providerId, clean)
+        prefs.edit().putString("provider_keys_json", obj.toString()).apply()
+    }
+
+    fun getConnectedProviderIds(): List<String> {
+        val list = mutableSetOf<String>()
+        runCatching {
+            val obj = JSONObject(prefs.getString("provider_keys_json", "{}") ?: "{}")
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                if (obj.optString(k, "").isNotBlank()) list.add(k)
+            }
+        }
+        if (apiKey.isNotBlank()) list.add(selectedProviderId)
+        return list.toList()
+    }
 
     var modelName: String
         get() = prefs.getString("model_name", AiProviders.byId(selectedProviderId).defaultModel)

@@ -213,6 +213,9 @@
           <div class="row"><span style="color:var(--ink-2);font-size:13px">API Key</span><span id="detKey" style="font-size:13px">Not set</span></div>
         </div>
         <button class="btn" onclick="openProviderPage(true)">Switch provider or model</button>
+        <div style="text-align:center;margin-top:16px">
+          <a href="#" onclick="openModelHub(event)" style="color:var(--accent);font-size:14px;font-weight:700;text-decoration:none">Select Your Favorite Model &rarr;</a>
+        </div>
       </div>
 
       <div id="connect-providers" style="display:none">
@@ -575,6 +578,10 @@
       });
     }
 
+    async function openModelHub(e) {
+      if (e) e.preventDefault();
+      await window.pywebview.api.open_model_hub();
+    }
     async function saveHotkey() {
       const val = document.getElementById('inpHotkey').value.trim();
       const res = await window.pywebview.api.set_hotkey(val);

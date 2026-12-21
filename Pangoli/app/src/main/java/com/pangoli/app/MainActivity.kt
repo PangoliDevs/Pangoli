@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.google.android.gms.ads.MobileAds
 import com.pangoli.app.data.PangoliPrefs
+import com.pangoli.app.remote.PangoliModelHub
 import com.pangoli.app.remote.PangoliRemote
 import com.pangoli.app.service.DynamicIslandService
 import com.pangoli.app.ui.components.LiquidGlassBottomBar
@@ -59,6 +60,7 @@ class MainActivity : ComponentActivity() {
         MobileAds.initialize(this) {}
 
         val prefs = PangoliPrefs(applicationContext)
+        PangoliModelHub.start(applicationContext)
         if (prefs.remoteServerEnabled) {
             PangoliRemote.startServer(applicationContext)
         }
