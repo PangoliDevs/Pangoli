@@ -68,13 +68,14 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            var darkMode by remember { mutableStateOf(prefs.darkMode) }
+            var themeMode by remember { mutableStateOf(prefs.themeMode) }
+            var darkMode by remember { mutableStateOf(themeMode != "light") }
             var accentColorId by remember { mutableStateOf(prefs.accentColorId) }
             var onboardingDone by remember { mutableStateOf(prefs.onboardingCompleted) }
             var assistantAllowed by remember { mutableStateOf(prefs.assistantAllowed) }
             var selectedTab by remember { mutableStateOf(PangoliTab.VOICE) }
 
-            PangoliTheme(darkMode = darkMode, accentId = accentColorId) {
+            PangoliTheme(darkMode = darkMode, accentId = accentColorId, themeMode = themeMode) {
                 val view = LocalView.current
                 SideEffect {
                     val controller = WindowCompat.getInsetsController(window, view)
@@ -114,10 +115,18 @@ class MainActivity : ComponentActivity() {
                                 PangoliTab.SETTINGS -> SettingsScreen(
                                     prefs = prefs,
                                     darkMode = darkMode,
+                                    themeMode = themeMode,
                                     accentColorId = accentColorId,
+                                    onSelectThemeMode = { mode ->
+                                        themeMode = mode
+                                        darkMode = mode != "light"
+                                        prefs.themeMode = mode
+                                    },
                                     onToggleDarkMode = { enabled ->
+                                        val next = if (enabled) "dark" else "light"
+                                        themeMode = next
                                         darkMode = enabled
-                                        prefs.darkMode = enabled
+                                        prefs.themeMode = next
                                     },
                                     onSelectAccentColor = { id ->
                                         accentColorId = id

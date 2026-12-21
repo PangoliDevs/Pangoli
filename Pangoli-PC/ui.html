@@ -4,22 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pangoli</title>
+  <link rel="icon" type="image/png" href="pangoli_logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <style>
     :root {
       --canvas: #FFFFFF;
-      --surface: #F3F6FC;
-      --border: #D6E0F2;
-      --ink: #09132B;
-      --ink-2: #475C85;
-      --accent: #09132B;
-      --on-accent: #FFFFFF;
+      --surface: #F6F6F3;
+      --border: #E5E5E0;
+      --ink: #0B0B0B;
+      --ink-2: #555550;
+      --accent: #FFD400;
+      --on-accent: #0B0B0B;
       --success: #1E7A4C;
-      --glass-bg: rgba(255, 255, 255, 0.86);
+      --glass-bg: rgba(255, 255, 255, 0.84);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     body.dark {
+      --canvas: #0B0B0B;
+      --surface: #151515;
+      --border: #282825;
+      --ink: #FFFFFF;
+      --ink-2: #A6A6A0;
+      --accent: #FFD400;
+      --on-accent: #0B0B0B;
+      --success: #39A96B;
+      --glass-bg: rgba(20, 20, 20, 0.84);
+    }
+    body.nightsky {
       --canvas: #09132B;
       --surface: #102044;
       --border: #233B6E;
@@ -28,7 +40,7 @@
       --accent: #FFFFFF;
       --on-accent: #09132B;
       --success: #39A96B;
-      --glass-bg: rgba(11, 24, 54, 0.86);
+      --glass-bg: rgba(11, 24, 54, 0.88);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -253,7 +265,12 @@
       <h1>Settings</h1>
       <p class="sub">Colors with Black, Voices (Open Source / ElevenLabs), Ctrl Hotkey & QR Link.</p>
 
-      <div class="section-label">Appearance & Theme Color</div>
+      <div class="section-label">Appearance & Theme</div>
+      <div class="chips" style="margin-bottom:10px">
+        <button id="thDark" class="chip" onclick="setThemeMode('dark')">Dark</button>
+        <button id="thNightSky" class="chip" onclick="setThemeMode('nightsky')">Night Sky</button>
+        <button id="thLight" class="chip" onclick="setThemeMode('light')">Light</button>
+      </div>
       <div class="card row clickable" onclick="toggleDark()">
         <div>
           <strong>Dark mode</strong>
@@ -441,8 +458,16 @@
     function renderState() {
       if (!state) return;
       applyThemeVars();
-      document.body.classList.toggle('dark', !!state.darkMode);
-      document.getElementById('swDark').classList.toggle('on', !!state.darkMode);
+      const tm = state.themeMode || (state.darkMode ? 'dark' : 'light');
+      document.body.classList.toggle('dark', tm === 'dark');
+      document.body.classList.toggle('nightsky', tm === 'nightsky');
+      const thD = document.getElementById('thDark');
+      const thN = document.getElementById('thNightSky');
+      const thL = document.getElementById('thLight');
+      if (thD) thD.className = 'chip' + (tm === 'dark' ? ' active' : '');
+      if (thN) thN.className = 'chip' + (tm === 'nightsky' ? ' active' : '');
+      if (thL) thL.className = 'chip' + (tm === 'light' ? ' active' : '');
+      document.getElementById('swDark').classList.toggle('on', tm !== 'light');
       document.getElementById('swConv').classList.toggle('on', !!state.conversationalMode);
       document.getElementById('swCursor').classList.toggle('on', state.showCursor !== false);
       document.getElementById('memSub').textContent = (state.memoryCount || 0) + ' saved items';
@@ -585,10 +610,15 @@
       const res = await window.pywebview.api.test_ai();
       document.getElementById('connStatus').textContent = res.message;
     }
-    async function toggleDark() {
-      state.darkMode = !state.darkMode;
-      await window.pywebview.api.set_dark_mode(state.darkMode);
+    async function setThemeMode(mode) {
+      state.themeMode = mode;
+      state.darkMode = mode !== 'light';
+      await window.pywebview.api.set_theme_mode(mode);
       renderState();
+    }
+    async function toggleDark() {
+      const next = (state.themeMode || 'dark') === 'light' ? 'dark' : 'light';
+      await setThemeMode(next);
     }
     async function toggleIslandVisible() {
       await window.pywebview.api.toggle_island();

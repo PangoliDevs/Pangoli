@@ -35,8 +35,8 @@ data class PangoliShortcut(
 
 object ThemeAccents {
     val options = listOf(
-        ThemeAccentOption("nightsky", "Night Sky & White", 0xFFFFFFFF, true),
         ThemeAccentOption("yellow", "Electric Yellow", 0xFFFFD400, true),
+        ThemeAccentOption("nightsky", "Night Sky White", 0xFFFFFFFF, true),
         ThemeAccentOption("emerald", "Neon Emerald", 0xFF22C55E, true),
         ThemeAccentOption("cyan", "Ice Cyan", 0xFF06B6D4, true),
         ThemeAccentOption("orange", "Solar Orange", 0xFFF97316, true),
@@ -113,9 +113,33 @@ object AiProviders {
             name = "Mistral AI (Free Tier)",
             defaultBaseUrl = "https://api.mistral.ai/v1",
             defaultModel = "mistral-small-latest",
-            recommendedModels = listOf("mistral-small-latest", "open-mistral-nemo"),
+            recommendedModels = listOf("mistral-small-latest", "open-mistral-nemo", "codestral-latest"),
             authHint = "api key"
         ),
+        AiProviderPreset("cerebras", "Cerebras (Free Tier)", "https://api.cerebras.ai/v1", "llama3.3-70b", listOf("llama3.3-70b", "llama3.1-8b"), "csk-..."),
+        AiProviderPreset("sambanova", "SambaNova Cloud (Free Tier)", "https://api.sambanova.ai/v1", "Meta-Llama-3.3-70B-Instruct", listOf("Meta-Llama-3.3-70B-Instruct", "DeepSeek-R1"), "api key"),
+        AiProviderPreset("github", "GitHub Models (Free Tier)", "https://models.inference.ai.azure.com", "gpt-4o-mini", listOf("gpt-4o-mini", "Meta-Llama-3.1-70B-Instruct"), "ghp_..."),
+        AiProviderPreset("huggingface", "Hugging Face Router (Free)", "https://router.huggingface.co/v1", "meta-llama/Llama-3.2-3B-Instruct", listOf("meta-llama/Llama-3.2-3B-Instruct", "Qwen/Qwen2.5-72B-Instruct"), "hf_..."),
+        AiProviderPreset("cohere", "Cohere (Free Trial)", "https://api.cohere.com/compatibility/v1", "command-r-plus", listOf("command-r-plus", "command-r"), "api key"),
+        AiProviderPreset("cloudflare", "Cloudflare Workers AI (Free)", "https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1", "@cf/meta/llama-3.1-8b-instruct", listOf("@cf/meta/llama-3.1-8b-instruct"), "token"),
+        AiProviderPreset("fireworks", "Fireworks AI (Free Credit)", "https://api.fireworks.ai/inference/v1", "accounts/fireworks/models/llama-v3p3-70b-instruct", listOf("accounts/fireworks/models/llama-v3p3-70b-instruct"), "fw_..."),
+        AiProviderPreset("deepinfra", "DeepInfra (Free Tier)", "https://api.deepinfra.com/v1/openai", "meta-llama/Llama-3.3-70B-Instruct", listOf("meta-llama/Llama-3.3-70B-Instruct"), "token"),
+        AiProviderPreset("siliconflow", "SiliconFlow (Free Tier)", "https://api.siliconflow.cn/v1", "Qwen/Qwen2.5-7B-Instruct", listOf("Qwen/Qwen2.5-7B-Instruct", "deepseek-ai/DeepSeek-V3"), "sk-..."),
+        AiProviderPreset("nvidia", "NVIDIA NIM (Free Credits)", "https://integrate.api.nvidia.com/v1", "meta/llama-3.3-70b-instruct", listOf("meta/llama-3.3-70b-instruct"), "nvapi-..."),
+        AiProviderPreset("novita", "Novita AI (Free Credit)", "https://api.novita.ai/v3/openai", "meta-llama/llama-3.3-70b-instruct", listOf("meta-llama/llama-3.3-70b-instruct"), "api key"),
+        AiProviderPreset("chutes", "Chutes AI (Free Tier)", "https://llm.chutes.ai/v1", "deepseek-ai/DeepSeek-V3-0324", listOf("deepseek-ai/DeepSeek-V3-0324"), "cpk_..."),
+        AiProviderPreset("hyperbolic", "Hyperbolic (Free Credit)", "https://api.hyperbolic.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct", listOf("meta-llama/Llama-3.3-70B-Instruct"), "api key"),
+        AiProviderPreset("glhf", "GLHF.chat (Free Open Models)", "https://glhf.chat/api/openai/v1", "hf:meta-llama/Llama-3.3-70B-Instruct", listOf("hf:meta-llama/Llama-3.3-70B-Instruct"), "glhf_..."),
+        AiProviderPreset("nebius", "Nebius AI Studio (Free Credit)", "https://api.studio.nebius.ai/v1", "meta-llama/Llama-3.3-70B-Instruct", listOf("meta-llama/Llama-3.3-70B-Instruct"), "api key"),
+        AiProviderPreset("scaleway", "Scaleway GenAI (Free Tier)", "https://api.scaleway.ai/v1", "llama-3.1-70b-instruct", listOf("llama-3.1-70b-instruct"), "api key"),
+        AiProviderPreset("ovh", "OVHcloud AI Endpoints (Free)", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "Meta-Llama-3_3-70B-Instruct", listOf("Meta-Llama-3_3-70B-Instruct"), "token"),
+        AiProviderPreset("kluster", "Kluster AI (Free Credit)", "https://api.kluster.ai/v1", "klusterai/Meta-Llama-3.3-70B-Instruct-Turbo", listOf("klusterai/Meta-Llama-3.3-70B-Instruct-Turbo"), "api key"),
+        AiProviderPreset("featherless", "Featherless AI", "https://api.featherless.ai/v1", "meta-llama/Meta-Llama-3.1-8B-Instruct", listOf("meta-llama/Meta-Llama-3.1-8B-Instruct"), "api key"),
+        AiProviderPreset("xai", "xAI Grok", "https://api.x.ai/v1", "grok-2-latest", listOf("grok-2-latest"), "xai-..."),
+        AiProviderPreset("lmstudio", "LM Studio (Free Local)", "http://127.0.0.1:1234/v1", "local-model", listOf("local-model"), "local"),
+        AiProviderPreset("jan", "Jan AI (Free Local)", "http://127.0.0.1:1337/v1", "llama3.2", listOf("llama3.2"), "local"),
+        AiProviderPreset("koboldcpp", "KoboldCpp (Free Local)", "http://127.0.0.1:5001/v1", "default", listOf("default"), "local"),
+        AiProviderPreset("vllm", "vLLM (Free Local Server)", "http://127.0.0.1:8000/v1", "default", listOf("default"), "local"),
         AiProviderPreset(
             id = "ollama",
             name = "Ollama (100% Free Local)",
@@ -158,8 +182,18 @@ class PangoliPrefs(context: Context) {
         get() = prefs.getBoolean("dark_mode", true)
         set(value) = prefs.edit().putBoolean("dark_mode", value).apply()
 
+    // Separate theme selector: "dark" (obsidian black) | "nightsky" (night sky blue + white) | "light"
+    var themeMode: String
+        get() = prefs.getString("theme_mode", if (darkMode) "dark" else "light") ?: "dark"
+        set(value) {
+            prefs.edit()
+                .putString("theme_mode", value)
+                .putBoolean("dark_mode", value != "light")
+                .apply()
+        }
+
     var accentColorId: String
-        get() = prefs.getString("accent_color_id", "nightsky") ?: "nightsky"
+        get() = prefs.getString("accent_color_id", "yellow") ?: "yellow"
         set(value) = prefs.edit().putString("accent_color_id", value).apply()
 
     var selectedProviderId: String

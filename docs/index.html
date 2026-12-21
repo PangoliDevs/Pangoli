@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pangoli — Free Autonomous AI Assistant</title>
-  <meta name="description" content="Download and install Pangoli v1.0.1, a free autonomous hands-free AI assistant for Android and Windows PC." />
+  <meta name="description" content="Download and install Pangoli v1.0.1 — a free autonomous hands-free AI assistant for Android and Windows PC." />
   <link rel="icon" type="image/png" href="pangoli_logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,100 +12,141 @@
   <style>
     :root {
       --bg: #070d1e;
-      --bg-2: #0d1b3b;
-      --surface: rgba(15, 29, 62, 0.72);
-      --border: rgba(255, 255, 255, 0.12);
+      --surface: rgba(16, 32, 68, 0.74);
+      --border: rgba(255, 255, 255, 0.13);
       --ink: #f8faff;
       --ink-2: #b9c8e8;
       --accent: #ffd400;
-      --accent-ink: #0a1020;
+      --accent-ink: #09132b;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 20% 0%, #163063 0%, var(--bg) 52%, #050914 100%);
+      background: radial-gradient(circle at 50% 0%, #163063 0%, var(--bg) 52%, #050914 100%);
       color: var(--ink);
       min-height: 100vh;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
     nav {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 0 28px;
+      padding: 8px 0 24px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; color: var(--ink); }
-    .brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
-    .nav-links { display: flex; gap: 18px; font-size: 14px; font-weight: 600; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--ink); }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .nav-links { display: flex; gap: 16px; font-size: 14px; font-weight: 600; }
     .nav-links a { color: var(--ink-2); }
     .nav-links a:hover { color: var(--ink); text-decoration: none; }
+
+    /* Centered Hero Logo & Release Badge */
     .hero {
-      text-align: center; padding: 44px 18px 36px;
-      background: linear-gradient(180deg, rgba(22,48,99,0.45), rgba(9,19,43,0.62));
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 46px 24px 38px;
+      background: linear-gradient(180deg, rgba(22,48,99,0.5), rgba(9,19,43,0.68));
       border: 1px solid var(--border);
       border-radius: 28px;
       backdrop-filter: blur(18px);
       box-shadow: 0 24px 64px rgba(0,0,0,0.45);
     }
     .hero img.logo {
-      width: 108px; height: 108px; border-radius: 26px;
+      display: block; margin: 0 auto 18px;
+      width: 112px; height: 112px; border-radius: 26px;
       box-shadow: 0 16px 40px rgba(0,0,0,0.5);
-      margin-bottom: 18px;
     }
     .pill {
-      display: inline-block; padding: 6px 14px; border-radius: 999px;
-      background: rgba(255,212,0,0.14); border: 1px solid rgba(255,212,0,0.35);
-      color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
-      margin-bottom: 14px;
+      display: inline-block; margin: 0 auto 14px; padding: 6px 15px; border-radius: 999px;
+      background: rgba(255,212,0,0.14); border: 1px solid rgba(255,212,0,0.38);
+      color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
     }
-    h1 { font-size: clamp(32px, 5vw, 52px); margin: 0 0 12px; letter-spacing: -0.03em; }
-    .lead { color: var(--ink-2); font-size: clamp(15px, 2.2vw, 18px); max-width: 660px; margin: 0 auto 26px; line-height: 1.55; }
+    h1 { font-size: clamp(30px, 5vw, 48px); margin: 0 0 12px; letter-spacing: -0.03em; }
+    .lead { color: var(--ink-2); font-size: clamp(15px, 2vw, 17px); max-width: 660px; margin: 0 auto 26px; line-height: 1.55; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 13px 22px; border-radius: 14px; font-weight: 700; font-size: 15px;
       background: var(--accent); color: var(--accent-ink); border: 0;
-      cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease;
+      cursor: pointer; transition: transform 0.16s ease;
       text-decoration: none !important;
     }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255,212,0,0.28); }
-    .btn-ghost {
-      background: rgba(255,255,255,0.08); color: var(--ink);
-      border: 1px solid var(--border);
+    .btn:hover { transform: translateY(-2px); }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--ink); border: 1px solid var(--border); }
+
+    /* Interactive Tabs */
+    .tabs {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin: 28px 0 22px;
+      padding: 6px; border-radius: 18px;
+      background: rgba(9, 19, 43, 0.72); border: 1px solid var(--border);
     }
-    .btn-ghost:hover { background: rgba(255,255,255,0.14); box-shadow: none; }
-    section { margin-top: 36px; }
-    h2 { font-size: 24px; margin: 0 0 14px; letter-spacing: -0.02em; }
+    .tab-btn {
+      padding: 10px 18px; border-radius: 12px; border: 0; cursor: pointer;
+      background: transparent; color: var(--ink-2); font-family: inherit;
+      font-size: 14px; font-weight: 700; transition: all 0.18s ease;
+    }
+    .tab-btn:hover { color: var(--ink); background: rgba(255,255,255,0.06); }
+    .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
+    .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 20px;
-      backdrop-filter: blur(12px);
+      border-radius: 20px; padding: 20px; backdrop-filter: blur(12px);
     }
     .card h3 { margin: 0 0 8px; font-size: 17px; }
     .card p, .card li { color: var(--ink-2); font-size: 14px; line-height: 1.55; }
     .card ol, .card ul { margin: 8px 0 0; padding-left: 18px; }
-    pre {
-      background: rgba(4, 8, 20, 0.85);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px; padding: 14px; overflow-x: auto;
-      font-size: 13px; color: #dce8ff; margin: 12px 0 0;
+
+    /* Clean Wrapped Code Box with Copy Icon (no horizontal scrollbar clutter) */
+    .code-box {
       position: relative;
+      background: rgba(4, 8, 20, 0.88);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px 44px 14px 14px;
+      margin-top: 12px;
     }
-    .cmd-list { display: grid; gap: 10px; }
-    .cmd {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    .code-box pre {
+      margin: 0; font-size: 13px; color: #dce8ff;
+      white-space: pre-wrap; word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.5;
+    }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px;
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color: var(--ink-2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.14); color: var(--ink); }
+    .copy-btn.copied { background: #22c55e; color: #05140b; border-color: #22c55e; }
+
+    .prov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .prov-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 16px; font-size: 14px;
+      border-radius: 14px; padding: 12px 14px;
     }
-    .cmd code { color: var(--accent); font-weight: 600; }
-    .cmd span { color: var(--ink-2); text-align: right; font-size: 13px; }
-    .assets { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; justify-content: center; padding: 18px; }
+    .prov-card strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .prov-card code { font-size: 11.5px; color: var(--accent); word-break: break-all; }
+
+    .issue-row {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .issue-row:last-child { border-bottom: 0; }
+    .issue-row code { color: var(--accent); font-weight: 700; font-size: 13.5px; }
+    .issue-row span { color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+
+    .assets { display: flex; flex-wrap: wrap; gap: 26px; align-items: center; justify-content: center; padding: 18px; }
     .assets figure { margin: 0; text-align: center; }
     .assets figcaption { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
-    footer { margin-top: 48px; text-align: center; color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--border); padding-top: 22px; }
-    @media (max-width: 600px) { .cmd { flex-direction: column; align-items: flex-start; } .cmd span { text-align: left; } }
+
+    footer { margin-top: 44px; text-align: center; color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--border); padding-top: 20px; }
   </style>
 </head>
 <body>
@@ -116,8 +157,6 @@
         <span>Pangoli</span>
       </div>
       <div class="nav-links">
-        <a href="#install">Install</a>
-        <a href="#commands">Commands</a>
         <a href="https://github.com/PangoliDevs/Pangoli/releases/tag/v1.0.1">v1.0.1</a>
         <a href="https://github.com/PangoliDevs/Pangoli">GitHub</a>
       </div>
@@ -128,7 +167,7 @@
       <div class="pill">RELEASE v1.0.1 &bull; FREE &amp; OPEN SOURCE</div>
       <h1>Hands-free AI control for Android &amp; Windows PC</h1>
       <p class="lead">
-        A free, independent alternative inspired by SkyDive by OpenAI. Bring your own free AI provider key, wake the Dynamic Island, and let Pangoli execute verified step-by-step tasks across your apps.
+        A free, independent alternative inspired by SkyDive by OpenAI. Bring your own free AI key from 30+ providers, wake the Dynamic Island, and let Pangoli execute verified step-by-step tasks.
       </p>
       <div class="cta-row">
         <a class="btn" href="https://github.com/PangoliDevs/Pangoli/releases/download/v1.0.1/Pangoli-v1.0.1.apk">Download Android APK (v1.0.1)</a>
@@ -136,92 +175,179 @@
       </div>
     </header>
 
-    <section id="install">
-      <h2>Installation</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="openTab('install', this)">Install</button>
+      <button class="tab-btn" onclick="openTab('providers', this)">Providers (30+)</button>
+      <button class="tab-btn" onclick="openTab('releases', this)">All Releases</button>
+      <button class="tab-btn" onclick="openTab('issues', this)">Known Issues</button>
+      <button class="tab-btn" onclick="openTab('assets', this)">Logos &amp; Cursor</button>
+    </div>
+
+    <div id="tab-install" class="tab-panel active">
       <div class="grid">
         <div class="card">
           <h3>Android App (v1.0.1)</h3>
           <ol>
-            <li>Download <strong>Pangoli-v1.0.1.apk</strong> from the button above or <a href="https://github.com/PangoliDevs/Pangoli/releases/tag/v1.0.1">GitHub Releases</a>.</li>
+            <li>Download <strong>Pangoli-v1.0.1.apk</strong> using the button above or <a href="https://github.com/PangoliDevs/Pangoli/releases/tag/v1.0.1">GitHub Releases</a>.</li>
             <li>Open the APK on Android 8.0+ (API 26+) and allow installing from unknown sources.</li>
             <li>Grant Display over apps, Notifications, Microphone, and Accessibility Service.</li>
-            <li>Open <strong>Connect</strong>, pick a free AI provider (Groq, Gemini, OpenRouter free), paste your API key, and tap <strong>Test &amp; Save</strong>.</li>
-            <li>Open <strong>Voice</strong> and tap <strong>Wake Me</strong> to launch the Dynamic Island.</li>
+            <li>Open <strong>Connect</strong>, pick any free AI provider, paste your API key, and tap <strong>Test &amp; Save</strong>.</li>
+            <li>Open <strong>Voice</strong> and tap <strong>Wake Me</strong> to keep the Dynamic Island active.</li>
           </ol>
         </div>
         <div class="card">
           <h3>Windows PC Companion</h3>
-          <p>Clone the repo and run from source or build a standalone <code>Pangoli.exe</code>:</p>
-          <pre>git clone https://github.com/PangoliDevs/Pangoli.git
+          <p>Run from source:</p>
+          <div class="code-box">
+            <button class="copy-btn" onclick="copyCode(this)" title="Copy">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <pre>git clone https://github.com/PangoliDevs/Pangoli.git
 cd Pangoli/Pangoli-PC
 pip install pywebview pyinstaller pyautogui pygetwindow qrcode pillow sounddevice SpeechRecognition edge-tts uiautomation opencv-python-headless numpy
 python pangoli_pc.py</pre>
-          <pre>python -m PyInstaller --noconfirm Pangoli.spec</pre>
+          </div>
+          <p style="margin-top:14px">Build standalone <code>Pangoli.exe</code>:</p>
+          <div class="code-box">
+            <button class="copy-btn" onclick="copyCode(this)" title="Copy">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <pre>python -m PyInstaller --noconfirm Pangoli.spec</pre>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section id="whats-new">
-      <h2>What&apos;s New in v1.0.1</h2>
+    <div id="tab-providers" class="tab-panel">
+      <div class="prov-grid">
+        <div class="prov-card"><strong>Groq (Free Tier)</strong><code>api.groq.com/openai/v1</code></div>
+        <div class="prov-card"><strong>Google Gemini (Free)</strong><code>generativelanguage.googleapis.com/v1beta/openai</code></div>
+        <div class="prov-card"><strong>OpenRouter (:free)</strong><code>openrouter.ai/api/v1</code></div>
+        <div class="prov-card"><strong>Together AI (Free)</strong><code>api.together.xyz/v1</code></div>
+        <div class="prov-card"><strong>Mistral AI (Free Tier)</strong><code>api.mistral.ai/v1</code></div>
+        <div class="prov-card"><strong>Cerebras (Free Tier)</strong><code>api.cerebras.ai/v1</code></div>
+        <div class="prov-card"><strong>SambaNova Cloud (Free)</strong><code>api.sambanova.ai/v1</code></div>
+        <div class="prov-card"><strong>GitHub Models (Free)</strong><code>models.inference.ai.azure.com</code></div>
+        <div class="prov-card"><strong>Hugging Face Router</strong><code>router.huggingface.co/v1</code></div>
+        <div class="prov-card"><strong>Cohere (Free Trial)</strong><code>api.cohere.com/compatibility/v1</code></div>
+        <div class="prov-card"><strong>Cloudflare Workers AI</strong><code>api.cloudflare.com/.../ai/v1</code></div>
+        <div class="prov-card"><strong>Fireworks AI (Credit)</strong><code>api.fireworks.ai/inference/v1</code></div>
+        <div class="prov-card"><strong>DeepInfra (Free Tier)</strong><code>api.deepinfra.com/v1/openai</code></div>
+        <div class="prov-card"><strong>SiliconFlow (Free)</strong><code>api.siliconflow.cn/v1</code></div>
+        <div class="prov-card"><strong>NVIDIA NIM (Credits)</strong><code>integrate.api.nvidia.com/v1</code></div>
+        <div class="prov-card"><strong>Novita AI (Credit)</strong><code>api.novita.ai/v3/openai</code></div>
+        <div class="prov-card"><strong>Chutes AI (Free Tier)</strong><code>llm.chutes.ai/v1</code></div>
+        <div class="prov-card"><strong>Hyperbolic (Credit)</strong><code>api.hyperbolic.xyz/v1</code></div>
+        <div class="prov-card"><strong>GLHF.chat (Free)</strong><code>glhf.chat/api/openai/v1</code></div>
+        <div class="prov-card"><strong>Nebius AI Studio</strong><code>api.studio.nebius.ai/v1</code></div>
+        <div class="prov-card"><strong>Scaleway GenAI</strong><code>api.scaleway.ai/v1</code></div>
+        <div class="prov-card"><strong>OVHcloud AI Endpoints</strong><code>oai.endpoints.kepler.ai.cloud.ovh.net/v1</code></div>
+        <div class="prov-card"><strong>Kluster AI (Credit)</strong><code>api.kluster.ai/v1</code></div>
+        <div class="prov-card"><strong>Featherless AI</strong><code>api.featherless.ai/v1</code></div>
+        <div class="prov-card"><strong>DeepSeek</strong><code>api.deepseek.com/v1</code></div>
+        <div class="prov-card"><strong>xAI Grok</strong><code>api.x.ai/v1</code></div>
+        <div class="prov-card"><strong>Ollama (Local Free)</strong><code>127.0.0.1:11434/v1</code></div>
+        <div class="prov-card"><strong>LM Studio (Local Free)</strong><code>127.0.0.1:1234/v1</code></div>
+        <div class="prov-card"><strong>Jan AI (Local Free)</strong><code>127.0.0.1:1337/v1</code></div>
+        <div class="prov-card"><strong>KoboldCpp (Local Free)</strong><code>127.0.0.1:5001/v1</code></div>
+        <div class="prov-card"><strong>vLLM (Local Free)</strong><code>127.0.0.1:8000/v1</code></div>
+        <div class="prov-card"><strong>Custom OpenAI-Compatible</strong><code>https://your-endpoint/v1</code></div>
+      </div>
+    </div>
+
+    <div id="tab-releases" class="tab-panel">
       <div class="grid">
         <div class="card">
-          <h3>New Night-Sky Pangolin Logo</h3>
-          <p>Unified white pangolin silhouette on a deep night-sky blue gradient across Android, Windows EXE, and Dynamic Island.</p>
+          <h3>v1.0.1 (Latest)</h3>
+          <ul>
+            <li>Separate <strong>Dark</strong>, <strong>Night Sky</strong>, and <strong>Light</strong> themes + new white pangolin night-sky logo.</li>
+            <li><strong>30+ free AI providers</strong> added on Android &amp; Windows PC.</li>
+            <li>Colored app logos inline inside the Dynamic Island before status text.</li>
+            <li>PC pixel cursor rests cleanly on the side instead of tracking your mouse.</li>
+            <li>Dynamic Island stays <strong>Active</strong> continuously after clicking Wake Me.</li>
+            <li>Opensky-style control engine, 4-mode Island, centered Stop/Mic button, `RULES.md`, correction memory, feedback loops, and streaming STT barge-in.</li>
+            <li>Fixed PC startup crash, enlarged PC Island text, added <code>Bruh , no tokens?</code> on AI errors, and added Rust core scaffold.</li>
+          </ul>
+          <p style="margin-top:12px"><a href="https://github.com/PangoliDevs/Pangoli/releases/tag/v1.0.1">Open v1.0.1 Release &rarr;</a></p>
         </div>
         <div class="card">
-          <h3>Opensky-Style Engine &amp; Island</h3>
-          <p>Fast ref-indexed control maps, 4-mode Dynamic Island (idle, listening wave, working spinner, reply sheet), and centered Stop/Mic button.</p>
-        </div>
-        <div class="card">
-          <h3>Instagram &amp; Roblox Flows</h3>
-          <p>Copies video link before searching on Instagram, plays your latest Roblox game from Continue / Recently Played, and searches Roblox cleanly.</p>
-        </div>
-        <div class="card">
-          <h3>Better Listening &amp; Clean Replies</h3>
-          <p>Multi-candidate voice matching, longer silence patience, plain human replies (no raw JSON), and larger PC Dynamic Island text.</p>
+          <h3>v1.0.0 (Initial Release)</h3>
+          <ul>
+            <li>First public release of Pangoli for Android &amp; Windows PC.</li>
+            <li>Liquid Glass Dynamic Island with voice-reactive waveform.</li>
+            <li>QR pairing for mobile-to-PC remote control (typed &amp; spoken).</li>
+            <li>Pixel-art cursor with click sound, camera vision, local memory, DNS diagnostics, and GitHub skills.</li>
+            <li>MIT license, Privacy/Security notices, and AdMob test banner setup.</li>
+          </ul>
+          <p style="margin-top:12px"><a href="https://github.com/PangoliDevs/Pangoli/releases/tag/v1.0.0">Open v1.0.0 Release &rarr;</a></p>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section id="commands">
-      <h2>Voice Commands</h2>
-      <div class="cmd-list">
-        <div class="cmd"><code>&quot;open chrome and search for 13 rajab&quot;</code><span>Launches Chrome, picks a profile if prompted, searches &amp; verifies results</span></div>
-        <div class="cmd"><code>&quot;open instagram and search for BMW&quot;</code><span>Copies playing reel link first, goes home, opens Search &amp; searches BMW</span></div>
-        <div class="cmd"><code>&quot;open roblox and play latest game&quot;</code><span>Opens Roblox, selects latest game under Continue, taps Play</span></div>
-        <div class="cmd"><code>&quot;open roblox and search for brookhaven&quot;</code><span>Opens Roblox Search bar and searches</span></div>
-        <div class="cmd"><code>&quot;what am I holding&quot; / &quot;how many calories&quot;</code><span>Silent front-camera vision check without opening the camera app</span></div>
-        <div class="cmd"><code>&quot;remember that ...&quot; / &quot;why is my internet slow&quot;</code><span>Local memory &amp; PC DNS/ping diagnostics</span></div>
-        <div class="cmd"><code>&quot;open chrome on my pc&quot;</code><span>Spoken remote command from Android to your QR-paired PC</span></div>
-        <div class="cmd"><code>Ctrl + Space</code><span>Global Windows hotkey to wake the PC Dynamic Island</span></div>
+    <div id="tab-issues" class="tab-panel">
+      <div class="card">
+        <h3>Message Meanings &amp; Known Limitations</h3>
+        <div class="issue-row">
+          <code>Bruh , no tokens?</code>
+          <span>Your AI provider returned an HTTP/quota error or timed out. Open Connect and switch to another free provider/model or paste a fresh key.</span>
+        </div>
+        <div class="issue-row">
+          <code>Done (when nothing happened)</code>
+          <span>The AI provider returned an empty or malformed response instead of an action — usually caused by insufficient tokens or rate limits.</span>
+        </div>
+        <div class="issue-row">
+          <code>Enable Accessibility / Allow microphone first</code>
+          <span>Grant the requested Android or Windows permission in system settings.</span>
+        </div>
+        <div class="issue-row">
+          <code>PC Executable Size (~198 MB)</code>
+          <span>Bundles Python, OpenCV, numpy, edge-tts, and pywebview. A lightweight Rust scaffold is included in <code>Pangoli-PC/rust_core/</code>.</span>
+        </div>
+        <div class="issue-row">
+          <code>AdMob Test IDs (Android)</code>
+          <span>Ships with Google&apos;s official test AdMob IDs; swap in live IDs and UMP consent before Play Store publishing.</span>
+        </div>
       </div>
-    </section>
+    </div>
 
-    <section>
-      <h2>Logos &amp; Cursor Sprites</h2>
+    <div id="tab-assets" class="tab-panel">
       <div class="card assets">
         <figure>
-          <img src="pangoli_logo.png" width="84" style="border-radius:20px" alt="Pangoli App Icon" />
-          <figcaption>App Icon</figcaption>
+          <img src="pangoli_logo.png" width="96" style="border-radius:22px" alt="Pangoli App Icon" />
+          <figcaption>Night Sky White Pangolin Logo</figcaption>
         </figure>
         <figure>
-          <img src="cursor_arrow.png" width="52" alt="Arrow Cursor" />
+          <img src="cursor_arrow.png" width="54" alt="Arrow Cursor" />
           <figcaption>Arrow Cursor</figcaption>
         </figure>
         <figure>
-          <img src="cursor_hand.png" width="52" alt="Hand Cursor" />
+          <img src="cursor_hand.png" width="54" alt="Hand Cursor" />
           <figcaption>Hand Cursor</figcaption>
         </figure>
       </div>
-    </section>
+    </div>
 
     <footer>
       Pangoli is MIT-licensed and independent (not affiliated with OpenAI). &bull;
-      <a href="https://github.com/PangoliDevs/Pangoli/blob/main/KNOWN_ISSUES.md">Known Issues</a> &bull;
       <a href="https://github.com/PangoliDevs/Pangoli/blob/main/PRIVACY.md">Privacy</a> &bull;
       <a href="https://github.com/PangoliDevs/Pangoli/blob/main/SECURITY.md">Security</a> &bull;
       <a href="https://github.com/PangoliDevs/Pangoli/blob/main/LICENSE">MIT License</a>
     </footer>
   </div>
+  <script>
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+    function copyCode(btn) {
+      const txt = btn.parentElement.querySelector('pre').innerText;
+      navigator.clipboard.writeText(txt).then(() => {
+        btn.classList.add('copied');
+        setTimeout(() => btn.classList.remove('copied'), 1200);
+      });
+    }
+  </script>
 </body>
 </html>

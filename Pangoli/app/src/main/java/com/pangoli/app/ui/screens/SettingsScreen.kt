@@ -70,7 +70,9 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     prefs: PangoliPrefs,
     darkMode: Boolean,
+    themeMode: String,
     accentColorId: String,
+    onSelectThemeMode: (String) -> Unit,
     onToggleDarkMode: (Boolean) -> Unit,
     onSelectAccentColor: (String) -> Unit,
     onReopenOnboarding: () -> Unit
@@ -180,7 +182,32 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(22.dp))
 
-        SectionLabel("Appearance & Theme Color")
+        SectionLabel("Appearance & Theme")
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("dark" to "Dark", "nightsky" to "Night Sky", "light" to "Light").forEach { (id, label) ->
+                val selected = themeMode == id
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (selected) colors.accent else colors.surface)
+                        .border(1.dp, if (selected) colors.accent else colors.border, RoundedCornerShape(12.dp))
+                        .clickable { onSelectThemeMode(id) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) colors.onAccent else colors.inkPrimary
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
         SettingToggleRow(
             title = "Dark mode",
             subtitle = if (darkMode) "Dark obsidian surface active" else "Light white surface active",

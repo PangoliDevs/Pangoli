@@ -97,6 +97,7 @@ class DynamicIslandService : Service() {
     private lateinit var cursorOverlay: PangoliCursorOverlay
     private var windowManager: WindowManager? = null
     private var islandView: LinearLayout? = null
+    private var islandAppIcon: ImageView? = null
     private var islandLabel: TextView? = null
     private var islandWave: PangoliIslandWaveView? = null
     private var islandSpinner: ProgressBar? = null
@@ -106,7 +107,7 @@ class DynamicIslandService : Service() {
     private var islandReplyScroll: ScrollView? = null
     private var islandReplyText: TextView? = null
     private var currentMode: String = "idle"
-    private var currentAccentInt: Int = Color.parseColor("#FFFFFF")
+    private var currentAccentInt: Int = Color.parseColor("#FFD400")
     private var speechRecognizer: SpeechRecognizer? = null
     private var execJob: Job? = null
     private var retryCount = 0
@@ -169,13 +170,22 @@ class DynamicIslandService : Service() {
         currentAccentInt = accentInt
 
         val pillRadius = 26f * density
-        val fillDrawable = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
+        val pillColors = if (prefs.themeMode == "nightsky") {
             intArrayOf(
                 Color.parseColor("#F0163063"),
                 Color.parseColor("#EB09132B"),
                 Color.parseColor("#F00E1E40")
             )
+        } else {
+            intArrayOf(
+                Color.parseColor("#F0191917"),
+                Color.parseColor("#EB0C0C0B"),
+                Color.parseColor("#F0141412")
+            )
+        }
+        val fillDrawable = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            pillColors
         ).apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = pillRadius
@@ -256,8 +266,19 @@ class DynamicIslandService : Service() {
             }
         }
 
+        // Inline colored app logo shown right before text (e.g. [Chrome logo] Opening Chrome...)
+        val appIconView = ImageView(this).apply {
+            visibility = View.GONE
+            val sz = (20 * density).toInt()
+            layoutParams = LinearLayout.LayoutParams(sz, sz).apply {
+                marginEnd = (6 * density).toInt()
+            }
+            outlineProvider = ViewOutlineProvider.BACKGROUND
+            clipToOutline = true
+        }
+
         val label = TextView(this).apply {
-            text = "Ask Pangoli..."
+            text = "Active · Tap to talk"
             setTextColor(Color.parseColor("#E6FFFFFF"))
             textSize = if (compact) 13f else 14f
             typeface = fontBold
@@ -328,6 +349,7 @@ class DynamicIslandService : Service() {
 
         topRow.addView(iconView)
         topRow.addView(waveView)
+        topRow.addView(appIconView)
         topRow.addView(label)
         topRow.addView(spinner)
         topRow.addView(closeBtn)
@@ -382,6 +404,7 @@ class DynamicIslandService : Service() {
 
         windowManager?.addView(container, params)
         islandView = container
+        islandAppIcon = appIconView
         islandLabel = label
         islandWave = waveView
         islandSpinner = spinner
@@ -391,7 +414,7 @@ class DynamicIslandService : Service() {
         islandReplyScroll = replyScroll
         islandReplyText = replyText
         cursorOverlay.showIdle()
-        setIslandMode("idle", "Ask Pangoli...")
+        setIslandMode("idle", "Active · Tap to talk")
 
         container.animate()
             .scaleX(1f)
@@ -428,10 +451,53 @@ class DynamicIslandService : Service() {
         }
     }
 
+    private fun resolveAppBadge(text: String): Pair<android.graphics.drawable.Drawable, String>? {
+        val low = text.lowercase()
+        val apps = listOf(
+            Triple("chrome", "com.android.chrome", "#4285F4"),
+            Triple("instagram", "com.instagram.android", "#E1306C"),
+            Triple("insta", "com.instagram.android", "#E1306C"),
+            Triple("roblox", "com.roblox.client", "#E2231A"),
+            Triple("youtube", "com.google.android.youtube", "#FF0000"),
+            Triple("whatsapp", "com.whatsapp", "#25D366"),
+            Triple("tiktok", "com.zhiliaoapp.musically", "#FE2C55"),
+            Triple("telegram", "org.telegram.messenger", "#26A5E4"),
+            Triple("spotify", "com.spotify.music", "#1DB954"),
+            Triple("edge", "com.microsoft.emmx", "#0078D4"),
+            Triple("gmail", "com.google.android.gm", "#EA4335"),
+            Triple("maps", "com.google.android.apps.maps", "#34A853"),
+            Triple("facebook", "com.facebook.katana", "#1877F2"),
+            Triple("twitter", "com.twitter.android", "#1DA1F2"),
+            Triple("settings", "com.android.settings", "#607D8B"),
+            Triple("camera", "com.android.camera", "#00BCD4")
+        )
+        val hit = apps.firstOrNull { low.contains(it.first) } ?: return null
+        val realIcon = runCatching { packageManager.getApplicationIcon(hit.second) }.getOrNull()
+        if (realIcon != null) return realIcon to hit.first
+        val fallback = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.parseColor(hit.third))
+        }
+        return fallback to hit.first
+    }
+
+    private fun updateAppBadge(text: String) {
+        val view = islandAppIcon ?: return
+        val match = resolveAppBadge(text)
+        if (match != null && currentMode != "listening") {
+            view.setImageDrawable(match.first)
+            view.visibility = View.VISIBLE
+        } else {
+            view.visibility = View.GONE
+        }
+    }
+
     private fun setIslandMode(mode: String, title: String, reply: String? = null) {
         currentMode = mode
+        updateAppBadge(title)
         when (mode) {
             "listening" -> {
+                islandAppIcon?.visibility = View.GONE
                 islandWave?.visibility = View.VISIBLE
                 islandWave?.setListening(true)
                 islandLabel?.visibility = View.GONE
@@ -456,7 +522,7 @@ class DynamicIslandService : Service() {
                 islandWave?.setListening(false)
                 islandWave?.visibility = View.GONE
                 islandLabel?.visibility = View.VISIBLE
-                islandLabel?.text = "Ask a follow-up..."
+                islandLabel?.text = "Active · Ask follow-up"
                 islandSpinner?.visibility = View.GONE
                 islandCloseBtn?.visibility = View.VISIBLE
                 islandReplyDivider?.visibility = View.VISIBLE
@@ -468,7 +534,7 @@ class DynamicIslandService : Service() {
                 islandWave?.setListening(false)
                 islandWave?.visibility = View.GONE
                 islandLabel?.visibility = View.VISIBLE
-                islandLabel?.text = title.ifBlank { "Ask Pangoli..." }
+                islandLabel?.text = title.ifBlank { "Active · Tap to talk" }
                 islandSpinner?.visibility = View.GONE
                 islandCloseBtn?.visibility = View.VISIBLE
                 islandReplyDivider?.visibility = View.GONE

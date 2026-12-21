@@ -86,8 +86,8 @@ def play_click_sound():
 
 
 ACCENTS = [
-    {"id": "nightsky", "name": "Night Sky & White", "hex": "#FFFFFF", "darkText": True},
     {"id": "yellow", "name": "Electric Yellow", "hex": "#FFD400", "darkText": True},
+    {"id": "nightsky", "name": "Night Sky White", "hex": "#FFFFFF", "darkText": True},
     {"id": "emerald", "name": "Neon Emerald", "hex": "#22C55E", "darkText": True},
     {"id": "cyan", "name": "Ice Cyan", "hex": "#06B6D4", "darkText": True},
     {"id": "orange", "name": "Solar Orange", "hex": "#F97316", "darkText": True},
@@ -114,11 +114,35 @@ ELEVEN_VOICES = [
 PROVIDERS = [
     {"id": "groq", "name": "Groq (Free Tier)", "defaultBaseUrl": "https://api.groq.com/openai/v1", "defaultModel": "llama-3.3-70b-versatile", "recommendedModels": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "gemma2-9b-it", "meta-llama/llama-4-scout-17b-16e-instruct"]},
     {"id": "gemini", "name": "Google Gemini (Free Tier)", "defaultBaseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "defaultModel": "gemini-2.0-flash", "recommendedModels": ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"]},
-    {"id": "openrouter", "name": "OpenRouter (Free Models)", "defaultBaseUrl": "https://openrouter.ai/api/v1", "defaultModel": "google/gemini-2.0-flash-exp:free", "recommendedModels": ["google/gemini-2.0-flash-exp:free", "meta-llama/llama-3.3-70b-instruct:free", "deepseek/deepseek-chat-v3-0324:free", "qwen/qwen-2.5-72b-instruct:free"]},
+    {"id": "openrouter", "name": "OpenRouter (:free Models)", "defaultBaseUrl": "https://openrouter.ai/api/v1", "defaultModel": "google/gemini-2.0-flash-exp:free", "recommendedModels": ["google/gemini-2.0-flash-exp:free", "meta-llama/llama-3.3-70b-instruct:free", "deepseek/deepseek-chat-v3-0324:free", "qwen/qwen-2.5-72b-instruct:free"]},
     {"id": "together", "name": "Together AI (Free Models)", "defaultBaseUrl": "https://api.together.xyz/v1", "defaultModel": "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free", "recommendedModels": ["meta-llama/Llama-3.3-70B-Instruct-Turbo-Free", "deepseek-ai/DeepSeek-R1-Distill-Llama-70B-free"]},
-    {"id": "mistral", "name": "Mistral AI (Free Tier)", "defaultBaseUrl": "https://api.mistral.ai/v1", "defaultModel": "mistral-small-latest", "recommendedModels": ["mistral-small-latest", "open-mistral-nemo"]},
-    {"id": "ollama", "name": "Ollama (100% Free Local)", "defaultBaseUrl": "http://127.0.0.1:11434/v1", "defaultModel": "llama3.2", "recommendedModels": ["llama3.2", "qwen2.5:7b", "mistral"]},
+    {"id": "mistral", "name": "Mistral AI (Free Tier)", "defaultBaseUrl": "https://api.mistral.ai/v1", "defaultModel": "mistral-small-latest", "recommendedModels": ["mistral-small-latest", "open-mistral-nemo", "codestral-latest"]},
+    {"id": "cerebras", "name": "Cerebras (Free Tier)", "defaultBaseUrl": "https://api.cerebras.ai/v1", "defaultModel": "llama3.3-70b", "recommendedModels": ["llama3.3-70b", "llama3.1-8b"]},
+    {"id": "sambanova", "name": "SambaNova Cloud (Free Tier)", "defaultBaseUrl": "https://api.sambanova.ai/v1", "defaultModel": "Meta-Llama-3.3-70B-Instruct", "recommendedModels": ["Meta-Llama-3.3-70B-Instruct", "DeepSeek-R1"]},
+    {"id": "github", "name": "GitHub Models (Free Tier)", "defaultBaseUrl": "https://models.inference.ai.azure.com", "defaultModel": "gpt-4o-mini", "recommendedModels": ["gpt-4o-mini", "Meta-Llama-3.1-70B-Instruct", "Mistral-small"]},
+    {"id": "huggingface", "name": "Hugging Face Router (Free)", "defaultBaseUrl": "https://router.huggingface.co/v1", "defaultModel": "meta-llama/Llama-3.2-3B-Instruct", "recommendedModels": ["meta-llama/Llama-3.2-3B-Instruct", "Qwen/Qwen2.5-72B-Instruct"]},
+    {"id": "cohere", "name": "Cohere (Free Trial)", "defaultBaseUrl": "https://api.cohere.com/compatibility/v1", "defaultModel": "command-r-plus", "recommendedModels": ["command-r-plus", "command-r"]},
+    {"id": "cloudflare", "name": "Cloudflare Workers AI (Free)", "defaultBaseUrl": "https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1", "defaultModel": "@cf/meta/llama-3.1-8b-instruct", "recommendedModels": ["@cf/meta/llama-3.1-8b-instruct", "@cf/qwen/qwen1.5-14b-chat-awq"]},
+    {"id": "fireworks", "name": "Fireworks AI (Free Credit)", "defaultBaseUrl": "https://api.fireworks.ai/inference/v1", "defaultModel": "accounts/fireworks/models/llama-v3p3-70b-instruct", "recommendedModels": ["accounts/fireworks/models/llama-v3p3-70b-instruct"]},
+    {"id": "deepinfra", "name": "DeepInfra (Free Tier)", "defaultBaseUrl": "https://api.deepinfra.com/v1/openai", "defaultModel": "meta-llama/Llama-3.3-70B-Instruct", "recommendedModels": ["meta-llama/Llama-3.3-70B-Instruct", "Qwen/Qwen2.5-72B-Instruct"]},
+    {"id": "siliconflow", "name": "SiliconFlow (Free Tier)", "defaultBaseUrl": "https://api.siliconflow.cn/v1", "defaultModel": "Qwen/Qwen2.5-7B-Instruct", "recommendedModels": ["Qwen/Qwen2.5-7B-Instruct", "deepseek-ai/DeepSeek-V3"]},
+    {"id": "nvidia", "name": "NVIDIA NIM (Free Credits)", "defaultBaseUrl": "https://integrate.api.nvidia.com/v1", "defaultModel": "meta/llama-3.3-70b-instruct", "recommendedModels": ["meta/llama-3.3-70b-instruct", "mistralai/mistral-7b-instruct-v0.3"]},
+    {"id": "novita", "name": "Novita AI (Free Credit)", "defaultBaseUrl": "https://api.novita.ai/v3/openai", "defaultModel": "meta-llama/llama-3.3-70b-instruct", "recommendedModels": ["meta-llama/llama-3.3-70b-instruct"]},
+    {"id": "chutes", "name": "Chutes AI (Free Tier)", "defaultBaseUrl": "https://llm.chutes.ai/v1", "defaultModel": "deepseek-ai/DeepSeek-V3-0324", "recommendedModels": ["deepseek-ai/DeepSeek-V3-0324"]},
+    {"id": "hyperbolic", "name": "Hyperbolic (Free Credit)", "defaultBaseUrl": "https://api.hyperbolic.xyz/v1", "defaultModel": "meta-llama/Llama-3.3-70B-Instruct", "recommendedModels": ["meta-llama/Llama-3.3-70B-Instruct"]},
+    {"id": "glhf", "name": "GLHF.chat (Free Open Models)", "defaultBaseUrl": "https://glhf.chat/api/openai/v1", "defaultModel": "hf:meta-llama/Llama-3.3-70B-Instruct", "recommendedModels": ["hf:meta-llama/Llama-3.3-70B-Instruct"]},
+    {"id": "nebius", "name": "Nebius AI Studio (Free Credit)", "defaultBaseUrl": "https://api.studio.nebius.ai/v1", "defaultModel": "meta-llama/Llama-3.3-70B-Instruct", "recommendedModels": ["meta-llama/Llama-3.3-70B-Instruct"]},
+    {"id": "scaleway", "name": "Scaleway GenAI (Free Tier)", "defaultBaseUrl": "https://api.scaleway.ai/v1", "defaultModel": "llama-3.1-70b-instruct", "recommendedModels": ["llama-3.1-70b-instruct"]},
+    {"id": "ovh", "name": "OVHcloud AI Endpoints (Free)", "defaultBaseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "defaultModel": "Meta-Llama-3_3-70B-Instruct", "recommendedModels": ["Meta-Llama-3_3-70B-Instruct"]},
+    {"id": "kluster", "name": "Kluster AI (Free Credit)", "defaultBaseUrl": "https://api.kluster.ai/v1", "defaultModel": "klusterai/Meta-Llama-3.3-70B-Instruct-Turbo", "recommendedModels": ["klusterai/Meta-Llama-3.3-70B-Instruct-Turbo"]},
+    {"id": "featherless", "name": "Featherless AI", "defaultBaseUrl": "https://api.featherless.ai/v1", "defaultModel": "meta-llama/Meta-Llama-3.1-8B-Instruct", "recommendedModels": ["meta-llama/Meta-Llama-3.1-8B-Instruct"]},
     {"id": "deepseek", "name": "DeepSeek", "defaultBaseUrl": "https://api.deepseek.com/v1", "defaultModel": "deepseek-chat", "recommendedModels": ["deepseek-chat", "deepseek-reasoner"]},
+    {"id": "xai", "name": "xAI Grok", "defaultBaseUrl": "https://api.x.ai/v1", "defaultModel": "grok-2-latest", "recommendedModels": ["grok-2-latest"]},
+    {"id": "ollama", "name": "Ollama (100% Free Local)", "defaultBaseUrl": "http://127.0.0.1:11434/v1", "defaultModel": "llama3.2", "recommendedModels": ["llama3.2", "qwen2.5:7b", "mistral"]},
+    {"id": "lmstudio", "name": "LM Studio (Free Local)", "defaultBaseUrl": "http://127.0.0.1:1234/v1", "defaultModel": "local-model", "recommendedModels": ["local-model"]},
+    {"id": "jan", "name": "Jan AI (Free Local)", "defaultBaseUrl": "http://127.0.0.1:1337/v1", "defaultModel": "llama3.2", "recommendedModels": ["llama3.2"]},
+    {"id": "koboldcpp", "name": "KoboldCpp (Free Local)", "defaultBaseUrl": "http://127.0.0.1:5001/v1", "defaultModel": "default", "recommendedModels": ["default"]},
+    {"id": "vllm", "name": "vLLM (Free Local Server)", "defaultBaseUrl": "http://127.0.0.1:8000/v1", "defaultModel": "default", "recommendedModels": ["default"]},
     {"id": "custom", "name": "Custom Free / OpenAI-Compatible", "defaultBaseUrl": "https://api.example.com/v1", "defaultModel": "llama-3.3-70b-versatile", "recommendedModels": ["llama-3.3-70b-versatile", "gemini-2.0-flash"]},
 ]
 
@@ -171,7 +195,8 @@ def make_qr_data_url(content: str) -> str:
 def load_config() -> dict:
     defaults = {
         "darkMode": True,
-        "accentColorId": "nightsky",
+        "themeMode": "dark",
+        "accentColorId": "yellow",
         "hotkey": "SPACE",
         "conversationalMode": True,
         "showCursor": True,
@@ -664,14 +689,17 @@ def push_pil_to_layered_hwnd(hwnd: int, pil_img: Image.Image, x: int, y: int):
 
 
 class PixelCursorOverlay:
-    """Persistent pixel-art green/yellow cursor that stays on screen while Pangoli is open, with smooth tweening & click sound."""
+    """Persistent pixel-art cursor parked cleanly on the right side when idle (never stuck to your mouse)."""
 
     def __init__(self, base_dir: Path):
         self.arrow = Image.open(base_dir / "cursor_arrow.png").convert("RGBA").resize((32, 48), Image.Resampling.NEAREST)
         self.hand = Image.open(base_dir / "cursor_hand.png").convert("RGBA").resize((38, 44), Image.Resampling.NEAREST)
         self.hwnd = None
         self.enabled = True
-        self.cx, self.cy = pyautogui.position()
+        sw = pyautogui.size().width
+        self.idle_x = max(24, sw - 64)
+        self.idle_y = 140
+        self.cx, self.cy = float(self.idle_x), float(self.idle_y)
         self._busy = False
         self._ready = threading.Event()
         threading.Thread(target=self._loop, daemon=True).start()
@@ -683,10 +711,9 @@ class PixelCursorOverlay:
         def wnd_proc(hwnd, msg, wp, lp):
             if msg == WM_TIMER and self.enabled and not self._busy:
                 try:
-                    tx, ty = pyautogui.position()
-                    # Smooth spring-tween toward live mouse position while idle
-                    self.cx += (tx - self.cx) * 0.35
-                    self.cy += (ty - self.cy) * 0.35
+                    # Gently stay parked on the right side instead of following the user's real cursor
+                    self.cx += (self.idle_x - self.cx) * 0.14
+                    self.cy += (self.idle_y - self.cy) * 0.14
                     push_pil_to_layered_hwnd(hwnd, self.arrow, int(self.cx), int(self.cy))
                 except Exception:
                     pass
@@ -1838,10 +1865,11 @@ class LiquidGlassDynamicIsland:
         self.listening = False
         self.voice_level = 0.0
         self.smooth_level = 0.0
-        self.status = "Ask Pangoli..."
+        self.status = "Active · Tap to talk"
         self.sub = ""
         self.reply_text = ""
-        self.accent_rgb = (255, 255, 255)
+        self.theme_mode = "dark"
+        self.accent_rgb = (255, 212, 0)
         self._bg_cache_key = None
         self._bg_cache_img = None
         self.tick = 0
@@ -1929,8 +1957,64 @@ class LiquidGlassDynamicIsland:
     def toggle(self):
         self.hide() if self.visible else self.show()
 
+    def set_theme_mode(self, mode: str):
+        self.theme_mode = mode if mode in {"dark", "nightsky", "light"} else "dark"
+        self._bg_cache_key = None
+
+    def _detect_app_badge(self, text: str) -> str | None:
+        low = (text or "").lower()
+        for key in ("chrome", "instagram", "insta", "roblox", "youtube", "whatsapp", "edge", "spotify", "telegram", "vscode", "vs code", "tiktok", "settings", "notepad", "calculator", "explorer"):
+            if key in low:
+                return key
+        return None
+
+    def _draw_app_badge(self, d: ImageDraw.ImageDraw, key: str, x: int, cy: int, s: int = 38):
+        y = cy - s // 2
+        if key == "chrome":
+            d.ellipse([x, y, x + s, y + s], fill=(66, 133, 244, 255))
+            d.pieslice([x, y, x + s, y + s], start=210, end=330, fill=(234, 67, 53, 255))
+            d.pieslice([x, y, x + s, y + s], start=330, end=90, fill=(251, 188, 5, 255))
+            d.pieslice([x, y, x + s, y + s], start=90, end=210, fill=(52, 168, 83, 255))
+            r_in = s // 3
+            cx, mcy = x + s // 2, y + s // 2
+            d.ellipse([cx - r_in, mcy - r_in, cx + r_in, mcy + r_in], fill=(255, 255, 255, 255))
+            r_c = r_in - 3
+            d.ellipse([cx - r_c, mcy - r_c, cx + r_c, mcy + r_c], fill=(66, 133, 244, 255))
+        elif key in {"instagram", "insta"}:
+            d.rounded_rectangle([x, y, x + s, y + s], radius=10, fill=(225, 48, 108, 255))
+            d.ellipse([x + 9, y + 9, x + s - 9, y + s - 9], outline=(255, 255, 255, 255), width=4)
+            d.ellipse([x + s - 12, y + 6, x + s - 7, y + 11], fill=(255, 255, 255, 255))
+        elif key == "youtube":
+            d.rounded_rectangle([x, y + 4, x + s, y + s - 4], radius=9, fill=(255, 0, 0, 255))
+            d.polygon([(x + 14, y + 11), (x + 14, y + s - 11), (x + s - 11, y + s // 2)], fill=(255, 255, 255, 255))
+        elif key == "whatsapp":
+            d.ellipse([x, y, x + s, y + s], fill=(37, 211, 102, 255))
+            d.ellipse([x + 10, y + 10, x + s - 10, y + s - 10], outline=(255, 255, 255, 255), width=4)
+        elif key == "roblox":
+            d.rounded_rectangle([x + 2, y + 2, x + s - 2, y + s - 2], radius=8, fill=(226, 35, 26, 255))
+            d.rectangle([x + 14, y + 14, x + s - 14, y + s - 14], fill=(255, 255, 255, 255))
+        elif key == "spotify":
+            d.ellipse([x, y, x + s, y + s], fill=(29, 185, 84, 255))
+            for off in (11, 18, 25):
+                d.arc([x + 8, y + off - 4, x + s - 8, y + off + 8], start=200, end=340, fill=(10, 10, 10, 255), width=3)
+        elif key == "edge":
+            d.ellipse([x, y, x + s, y + s], fill=(0, 120, 212, 255))
+            d.arc([x + 6, y + 6, x + s - 6, y + s - 6], start=30, end=270, fill=(0, 210, 180, 255), width=6)
+        elif key == "telegram":
+            d.ellipse([x, y, x + s, y + s], fill=(38, 165, 228, 255))
+            d.polygon([(x + 9, y + s // 2), (x + s - 9, y + 10), (x + s - 13, y + s - 10)], fill=(255, 255, 255, 255))
+        else:
+            palette = {
+                "vscode": (0, 122, 204, 255), "vs code": (0, 122, 204, 255),
+                "tiktok": (254, 44, 85, 255), "settings": (96, 125, 139, 255),
+                "notepad": (79, 195, 247, 255), "calculator": (255, 152, 0, 255),
+                "explorer": (255, 193, 7, 255),
+            }
+            d.rounded_rectangle([x, y, x + s, y + s], radius=10, fill=palette.get(key, (66, 133, 244, 255)))
+            d.text((x + 12, y + 7), key[0].upper(), font=self.font_reg, fill=(255, 255, 255, 255))
+
     def _get_bg_layer(self, W: int, H: int) -> Image.Image:
-        key = (W, H, self.accent_rgb)
+        key = (W, H, self.accent_rgb, self.theme_mode)
         if self._bg_cache_img is not None and self._bg_cache_key == key:
             return self._bg_cache_img
 
@@ -1947,11 +2031,12 @@ class LiquidGlassDynamicIsland:
         )
         img = Image.alpha_composite(img, shadow)
 
+        fill_rgba = (9, 19, 43, 242) if self.theme_mode == "nightsky" else (14, 14, 13, 240)
         body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(body).rounded_rectangle(
             [pad_x, -rx, W - pad_x, H - pad_b],
             radius=rx,
-            fill=(9, 19, 43, 240),
+            fill=fill_rgba,
         )
         img = Image.alpha_composite(img, body)
 
@@ -2048,7 +2133,13 @@ class LiquidGlassDynamicIsland:
 
         right_cx = W - pad_x - 58
         if self.mode == "idle":
-            d.text((pad_x + 128, cy - 23), (self.status[:24] if self.status else "Ask Pangoli..."), font=self.font_reg, fill=(210, 210, 200, 255))
+            idle_txt = self.status[:24] if self.status else "Active · Tap to talk"
+            badge_key = self._detect_app_badge(idle_txt)
+            tx = pad_x + 128
+            if badge_key:
+                self._draw_app_badge(d, badge_key, tx, cy, s=38)
+                tx += 50
+            d.text((tx, cy - 23), idle_txt, font=self.font_reg, fill=(210, 210, 200, 255))
             self._draw_mic_btn(d, right_cx, cy, 34)
         elif self.mode == "listening":
             wave_x = pad_x + 128
@@ -2056,8 +2147,13 @@ class LiquidGlassDynamicIsland:
             self._draw_wave_ridge(fg, wave_x, cy - 34, max(100, wave_w), 68)
             self._draw_stop_btn(d, right_cx, cy, 34)
         elif self.mode == "working":
-            txt = (self.status[:24] + "...") if len(self.status) > 27 else self.status
-            d.text((pad_x + 128, cy - 23), txt, font=self.font_bold, fill=(255, 255, 255, 255))
+            txt = (self.status[:22] + "...") if len(self.status) > 25 else self.status
+            badge_key = self._detect_app_badge(self.status)
+            tx = pad_x + 128
+            if badge_key:
+                self._draw_app_badge(d, badge_key, tx, cy, s=40)
+                tx += 52
+            d.text((tx, cy - 23), txt, font=self.font_bold, fill=(255, 255, 255, 255))
             sp_cx = right_cx - 76
             sp_r = 21
             d.ellipse([sp_cx - sp_r, cy - sp_r, sp_cx + sp_r, cy + sp_r], outline=(255, 255, 255, 45), width=6)
@@ -2065,7 +2161,7 @@ class LiquidGlassDynamicIsland:
             d.arc([sp_cx - sp_r, cy - sp_r, sp_cx + sp_r, cy + sp_r], start=ang, end=ang + 110, fill=(*self.accent_rgb, 255), width=6)
             self._draw_stop_btn(d, right_cx, cy, 34)
         elif self.mode == "reply":
-            d.text((pad_x + 128, cy - 23), "Ask a follow-up...", font=self.font_reg, fill=(196, 196, 188, 255))
+            d.text((pad_x + 128, cy - 23), "Active · Ask follow-up", font=self.font_reg, fill=(196, 196, 188, 255))
             self._draw_close_btn(d, right_cx - 84, cy, 30)
             self._draw_mic_btn(d, right_cx, cy, 34)
             # Subtle divider and reply sheet below top bar
@@ -2180,6 +2276,7 @@ class PangoliApi:
         self._main_win = None
         self._island = LiquidGlassDynamicIsland(self)
         acc = next((a for a in ACCENTS if a["id"] == self.cfg.get("accentColorId")), ACCENTS[0])
+        self._island.set_theme_mode(self.cfg.get("themeMode", "dark"))
         self._island.set_accent(acc["hex"])
         self.island_status = "Pangoli Ready"
         self.island_listening = False
@@ -2219,6 +2316,7 @@ class PangoliApi:
         self.cfg["accentColorId"] = color_id
         save_config(self.cfg)
         acc = next((a for a in ACCENTS if a["id"] == color_id), ACCENTS[0])
+        self._island.set_theme_mode(self.cfg.get("themeMode", "dark"))
         self._island.set_accent(acc["hex"])
 
     def set_show_cursor(self, enabled):
@@ -2291,9 +2389,15 @@ class PangoliApi:
         except Exception:
             return {"ok": False, "message": "Bruh , no tokens?"}
 
-    def set_dark_mode(self, enabled):
-        self.cfg["darkMode"] = bool(enabled)
+    def set_theme_mode(self, mode):
+        clean = mode if mode in {"dark", "nightsky", "light"} else "dark"
+        self.cfg["themeMode"] = clean
+        self.cfg["darkMode"] = clean != "light"
         save_config(self.cfg)
+        self._island.set_theme_mode(clean)
+
+    def set_dark_mode(self, enabled):
+        self.set_theme_mode("dark" if enabled else "light")
 
     def show_main(self):
         if self._main_win:
